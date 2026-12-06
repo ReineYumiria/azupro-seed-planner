@@ -1,5 +1,5 @@
 """Audit the working tree or all Git objects intended for public distribution."""
-import argparse,json,pathlib,re,subprocess
+import argparse,json,pathlib,re,subprocess,hashlib
 parser=argparse.ArgumentParser();parser.add_argument('--history',action='store_true');parser.add_argument('--all-objects',action='store_true');args=parser.parse_args()
 def git(*values):return subprocess.check_output(['git',*values])
 patterns={
@@ -14,12 +14,19 @@ patterns={
 }
 allowed_svg={'docs/assets/seed.svg'}
 issues=[];seen=set();checked=0
-allowlist_file=pathlib.Path('PUBLIC-FILES.json')
+candidate=pathlib.Path('PUBLIC-CANDIDATES-v1.1.json')
+allowlist_file=candidate if candidate.exists() else pathlib.Path('PUBLIC-FILES.json')
+approved_images=json.loads(candidate.read_text(encoding='utf-8')).get('thirdPartyAssets',{}) if candidate.exists() else {}
 allowed=set(json.loads(allowlist_file.read_text(encoding='utf-8'))['files']) if allowlist_file.exists() else None
 def inspect(label,path,data):
  global checked
  if data in seen:return
  seen.add(data);checked+=1
+ if data.startswith(bytes([137,80,78,71,13,10,26,10])):
+  digest=hashlib.sha256(data).hexdigest()
+  approved=any(digest==h and (path==f or path=='object') for f,h in approved_images.items())
+  if not approved:issues.append([label,path,'unapproved PNG'])
+  return
  if pathlib.PurePosixPath(path).suffix.lower() in {'.png','.jpg','.jpeg','.webp','.gif','.zip','.db','.sqlite','.bundle'}:issues.append([label,path,'binary/media asset'])
  if path.endswith('.svg') and path not in allowed_svg:issues.append([label,path,'unapproved SVG'])
  try:text=data.decode('utf-8')
