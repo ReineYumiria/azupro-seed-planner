@@ -12,7 +12,7 @@ const cases={
 };
 const modules={current:simulate};
 if(process.argv.includes('--compare-base')){
- const base='1dcb114787518517d1899ba254db4ef15e2e96d9';
+ const base=execFileSync('git',['rev-list','--max-parents=0','HEAD'],{encoding:'utf8'}).trim();
  const source=name=>execFileSync('git',['show',`${base}:docs/js/${name}.js`],{encoding:'utf8'});
  const url=source=>`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`;
  const simulator=source('simulator').replace("'./calculator.js'",JSON.stringify(url(source('calculator')))).replace("'./seed-warehouse.js'",JSON.stringify(url(source('seed-warehouse'))));

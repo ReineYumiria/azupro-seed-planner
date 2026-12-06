@@ -6,3 +6,5 @@
 icon-manifestはcropId/itemType/quality/dbId/officialName/filename/statusを持つ。未確認DB管理ID・正式アイテム名・画像名はnull、状態unregistered。内部cropIdは本ツール用IDでDB管理IDではない。111×102pxを想定。権利確認後も公開には別途承認が必要。
 
 Phase 2で追加したdocs/assets/seed.svgは独自の汎用植物図形であり、ゲーム資産を使っていない。独自コード・デザインとしてMIT対象。作物カードの代替表示も文字とCSSのみ。ゲーム画像は引き続き未同梱。ブラウザテストのPNGはツール画面のスクリーンショットで、test-results/に生成してGit除外する。
+
+2026-12-06: オーナーがMIT・画像なしのv1.0.0公開を正式承認。ゲーム画像は今回も配布しない。研究フォルダーは公開用の近似式概要のみで、生データ・非公開DB参照は公開履歴から除く。
