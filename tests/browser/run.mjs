@@ -10,11 +10,13 @@ import {WAREHOUSE_CAPACITY} from '../../docs/js/limits.js';
 const args=Object.fromEntries(process.argv.slice(2).map(arg=>{const i=arg.indexOf('=');return [arg.slice(0,i),arg.slice(i+1)];}));
 let playwright;
 try{playwright=await import(args['--playwright-path']?pathToFileURL(resolve(args['--playwright-path'],'index.mjs')).href:'playwright-core');}catch{throw new Error('既存Playwrightを指定してください: --playwright-path=<playwright-coreフォルダ> --executable=<ブラウザ実行ファイル>。依存の自動追加は行いません。');}
-const server=createDevServer();await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const origin=`http://127.0.0.1:${server.address().port}`;
+const basePath=args['--base-path']??'/';
+const server=createDevServer({basePath});await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const origin=args['--url']??`http://127.0.0.1:${server.address().port}${basePath}`;
 const crops=JSON.parse(await readFile(new URL('../../docs/data/crops.json',import.meta.url)));
-const output=resolve('test-results/phase2-state-colors');await mkdir(output,{recursive:true});
+const output=resolve(args['--output']??'test-results/release-qa');await mkdir(output,{recursive:true});
 const browserName=args['--name']??'chromium';
-const browser=await playwright.chromium.launch({headless:true,...(args['--executable']?{executablePath:args['--executable']}:{})});
+const engine=args['--engine']??'chromium';
+const browser=await playwright[engine].launch({headless:true,...(args['--executable']?{executablePath:args['--executable']}:{})});
 const checks=[],start=performance.now();
 async function check(name,fn){try{await fn();checks.push({name,pass:true});console.log('PASS',name);}catch(error){checks.push({name,pass:false,error:error.message});throw error;}}
 async function ready(page){await page.goto(origin);await page.waitForSelector('body[data-ready="true"]');}
@@ -22,7 +24,7 @@ async function add(page,cropId,quality,quantity){await page.locator('#add-crop')
 const slot=(cropId,quality,quantity,priority,id=cropId+quality)=>({id,cropId,quality,quantity,priority});
 try{
  for(const [layout,viewport]of [['desktop',{width:1440,height:1080}],['mobile',{width:390,height:844}]]){
-  const context=await browser.newContext({viewport,isMobile:layout==='mobile',hasTouch:layout==='mobile',locale:'ja-JP'});const page=await context.newPage();const pageErrors=[],external=[];
+  const context=await browser.newContext({viewport,...(engine==='firefox'?{}:{isMobile:layout==='mobile'}),hasTouch:layout==='mobile',locale:'ja-JP'});const page=await context.newPage();const pageErrors=[],external=[];
   page.on('pageerror',e=>pageErrors.push(e.message));page.on('request',r=>{if(!r.url().startsWith(origin))external.push(r.url());});
   const key=name=>`${layout}: ${name}`;
   await ready(page);
@@ -201,6 +203,12 @@ try{
  await check('保存済み0+0から起動しても計算せず入力修正で復帰',async()=>{assert.equal(await zeroPage.locator('#total-plots').textContent(),'0');assert.equal(await zeroPage.locator('#full-time').textContent(),'—');assert.match(await zeroPage.locator('#app-message').textContent(),/合計0区画/);assert.doesNotMatch(await zeroPage.locator('#app-message').textContent(),/前回/);await zeroPage.locator('#fertile-plots').fill('4');assert.equal(await zeroPage.locator('#app-message').isVisible(),false);assert.equal(await zeroPage.locator('#target-active').textContent(),'0 / 4 区画');});await zeroContext.close();
  const brokenPreferencesContext=await browser.newContext();await brokenPreferencesContext.addInitScript(()=>localStorage.setItem('azupro-seed-planner:settings:v1','{broken'));const brokenPreferencesPage=await brokenPreferencesContext.newPage();await ready(brokenPreferencesPage);
  await check('破損した追加農園設定は保護し、倉庫と区画は利用可能',async()=>{await brokenPreferencesPage.locator('#growth').fill('8');await add(brokenPreferencesPage,'gold-wheat','Q1',1);assert.equal(await brokenPreferencesPage.evaluate(()=>localStorage.getItem('azupro-seed-planner:settings:v1')),'{broken');assert.match(await brokenPreferencesPage.locator('#preferences-save-status').textContent(),/保護/);assert.equal(await brokenPreferencesPage.locator('#total-seeds').textContent(),'1 個');});await brokenPreferencesContext.close();
+ const deniedContext=await browser.newContext();await deniedContext.addInitScript(()=>Object.defineProperty(window,'localStorage',{get(){throw new DOMException('denied','SecurityError');}}));const deniedPage=await deniedContext.newPage();await ready(deniedPage);
+ await check('localStorageアクセス拒否でも農園設定と計算は利用可能',async()=>{await deniedPage.locator('#normal-plots').fill('2');await deniedPage.locator('#sowing').selectOption('III');await deniedPage.locator('#growth').fill('8.25');await add(deniedPage,'gold-wheat','Q1',4);assert.equal(await deniedPage.locator('#total-seeds').textContent(),'4 個');assert.notEqual(await deniedPage.locator('#full-time').textContent(),'—');assert.match(await deniedPage.locator('#save-status').textContent(),/保護/);});await deniedContext.close();
+ const quotaPreserveContext=await browser.newContext();const preservePage=await quotaPreserveContext.newPage();await ready(preservePage);await add(preservePage,'gold-wheat','Q1',1);await preservePage.locator('#normal-plots').fill('4');await preservePage.locator('#growth').fill('0');
+ await check('容量不足でも全3キーの正常保存値を保護',async()=>{const before=await preservePage.evaluate(()=>({...localStorage}));await preservePage.evaluate(()=>{Storage.prototype.setItem=function(){throw new DOMException('full','QuotaExceededError');};});await preservePage.locator('#normal-plots').fill('3');await preservePage.locator('#growth').fill('8');await preservePage.locator('.seed-card [data-field="quantity"]').fill('2');assert.equal(await preservePage.locator('#total-seeds').textContent(),'2 個');assert.deepEqual(await preservePage.evaluate(()=>({...localStorage})),before);assert.match(await preservePage.locator('#save-status').textContent(),/保存できません/);assert.match(await preservePage.locator('#preferences-save-status').textContent(),/保存できません/);});await quotaPreserveContext.close();
+ const oldContext=await browser.newContext();await oldContext.addInitScript(()=>{localStorage.setItem('azupro-seed-planner:v1',JSON.stringify({version:1,warehouse:{capacity:12,slots:[{id:'old-stable',cropId:'gold-wheat',quality:'Q1',quantity:2,priority:9}]}}));localStorage.setItem('azupro-seed-planner:farm:v1',JSON.stringify({version:1,plots:7}));});const oldPage=await oldContext.newPage();await ready(oldPage);
+ await check('旧倉庫capacity12・旧plotsを同時復元して正常編集',async()=>{assert.equal(await oldPage.locator('#normal-plots').inputValue(),'7');assert.equal(await oldPage.locator('#total-seeds').textContent(),'2 個');await oldPage.locator('.seed-card [data-field="quantity"]').fill('3');const saved=await oldPage.evaluate(()=>JSON.parse(localStorage.getItem('azupro-seed-planner:v1')));assert.equal(saved.warehouse.capacity,undefined);assert.equal(saved.warehouse.slots[0].id,'old-stable');assert.equal(saved.warehouse.slots[0].priority,9);assert.equal(saved.warehouse.slots[0].quantity,3);});await oldContext.close();
  // エラー経路は独立した保存領域で検証。
  const context=await browser.newContext();const page=await context.newPage();
  await context.addInitScript(()=>localStorage.setItem('azupro-seed-planner:v1','{broken'));
@@ -211,6 +219,6 @@ try{
  const missingContext=await browser.newContext();const missingPage=await missingContext.newPage();await missingPage.route('**/data/icon-manifest.json',async route=>{const response=await route.fetch();const m=await response.json();const e=m.entries.find(e=>e.cropId==='gold-wheat'&&e.quality==='Q1'&&e.itemType==='seed');Object.assign(e,{status:'registered',dbId:'test-fixture',officialName:'テスト用',filename:'missing-test.png'});await route.fulfill({response,json:m});});await ready(missingPage);await add(missingPage,'gold-wheat','Q1',4);
  await check('登録済み画像の実ファイル欠落も名称へ代替',async()=>{await missingPage.waitForFunction(()=>document.querySelector('.seed-icon')?.textContent==='金');assert.equal(await missingPage.locator('#total-seeds').textContent(),'4 個');});await missingContext.close();
 }catch(error){if(checks.at(-1)?.pass!==false)checks.push({name:'操作フロー中の例外',pass:false,error:error.message});console.error(error);process.exitCode=1;}finally{
- const summary={browser:browserName,version:browser.version(),checks:checks.length,passed:checks.filter(c=>c.pass).length,failed:checks.filter(c=>!c.pass).length,milliseconds:performance.now()-start,results:checks};
+ const summary={browser:browserName,engine,target:args['--url']?'production':'local',basePath,version:browser.version(),checks:checks.length,passed:checks.filter(c=>c.pass).length,failed:checks.filter(c=>!c.pass).length,milliseconds:performance.now()-start,results:checks};
  await writeFile(join(output,`${browserName}-results.json`),JSON.stringify(summary,null,2));console.log(JSON.stringify({...summary,results:undefined}));await browser.close();await new Promise(resolve=>server.close(resolve));
 }
