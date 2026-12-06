@@ -1,0 +1,74 @@
+[
+  {
+    "id": "gold-wheat",
+    "name": "金麦",
+    "baseSeconds": 900,
+    "hasQuality": true
+  },
+  {
+    "id": "moon-flax",
+    "name": "月光麻",
+    "baseSeconds": 1800,
+    "hasQuality": false
+  },
+  {
+    "id": "full-corn",
+    "name": "まんぷくコーン",
+    "baseSeconds": 1800,
+    "hasQuality": true
+  },
+  {
+    "id": "spider-cotton",
+    "name": "クモノワタ",
+    "baseSeconds": 1800,
+    "hasQuality": false
+  },
+  {
+    "id": "red-radish",
+    "name": "紅あまダイコン",
+    "baseSeconds": 2700,
+    "hasQuality": true
+  },
+  {
+    "id": "new-moon-potato",
+    "name": "シンゲツイモ",
+    "baseSeconds": 3600,
+    "hasQuality": true
+  },
+  {
+    "id": "sweet-cabbage",
+    "name": "あまキャベツ",
+    "baseSeconds": 3600,
+    "hasQuality": true
+  },
+  {
+    "id": "retchilf",
+    "name": "レッチルフ",
+    "baseSeconds": 5400,
+    "hasQuality": true
+  },
+  {
+    "id": "pepe",
+    "name": "ペペ",
+    "baseSeconds": 5400,
+    "hasQuality": true
+  },
+  {
+    "id": "moist-tomato",
+    "name": "潤いトマト",
+    "baseSeconds": 7200,
+    "hasQuality": true
+  },
+  {
+    "id": "suimitsuka",
+    "name": "スイミツカ",
+    "baseSeconds": 14400,
+    "hasQuality": true
+  },
+  {
+    "id": "gold-pumpkin",
+    "name": "キンサカボチャ",
+    "baseSeconds": 14400,
+    "hasQuality": true
+  }
+]

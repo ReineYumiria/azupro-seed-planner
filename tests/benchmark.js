@@ -1,0 +1,11 @@
+import { performance } from 'node:perf_hooks';
+import { readFileSync } from 'node:fs';
+import { simulate } from '../docs/js/simulator.js';
+const crops=JSON.parse(readFileSync(new URL('../docs/data/crops.json',import.meta.url)));
+const slots=crops.flatMap(c=> (c.hasQuality?['Q1','Q2','Q3','Q4','Q5']:['Q0']).map(quality=>({id:`${c.id}-${quality}`,cropId:c.id,quality,quantity:10_000_000,priority:0})));
+const singleStart=performance.now();
+const single=simulate({warehouse:{capacity:12,slots:[{id:"single",cropId:"moon-flax",quality:"Q0",quantity:1_000_000_000,priority:0}]},crops,plots:1000});
+console.log(JSON.stringify({case:"single-billion",seeds:single.totalSeeds,milliseconds:performance.now()-singleStart}));
+const begin=performance.now();
+const result=simulate({warehouse:{capacity:12,slots},crops,plots:1000});
+console.log(JSON.stringify({node:process.version,slots:slots.length,seeds:result.totalSeeds,plots:1000,milliseconds:performance.now()-begin,completionSeconds:result.completionSeconds}));

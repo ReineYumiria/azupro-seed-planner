@@ -1,0 +1,945 @@
+{
+  "version": 1,
+  "dimensions": {
+    "width": 111,
+    "height": 102
+  },
+  "entries": [
+    {
+      "cropId": "gold-wheat",
+      "itemType": "crop",
+      "quality": "Q1",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "gold-wheat",
+      "itemType": "crop",
+      "quality": "Q2",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "gold-wheat",
+      "itemType": "crop",
+      "quality": "Q3",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "gold-wheat",
+      "itemType": "crop",
+      "quality": "Q4",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "gold-wheat",
+      "itemType": "crop",
+      "quality": "Q5",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "gold-wheat",
+      "itemType": "seed",
+      "quality": "Q1",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "gold-wheat",
+      "itemType": "seed",
+      "quality": "Q2",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "gold-wheat",
+      "itemType": "seed",
+      "quality": "Q3",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "gold-wheat",
+      "itemType": "seed",
+      "quality": "Q4",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "gold-wheat",
+      "itemType": "seed",
+      "quality": "Q5",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "moon-flax",
+      "itemType": "crop",
+      "quality": "Q0",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "moon-flax",
+      "itemType": "seed",
+      "quality": "Q0",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "full-corn",
+      "itemType": "crop",
+      "quality": "Q1",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "full-corn",
+      "itemType": "crop",
+      "quality": "Q2",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "full-corn",
+      "itemType": "crop",
+      "quality": "Q3",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "full-corn",
+      "itemType": "crop",
+      "quality": "Q4",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "full-corn",
+      "itemType": "crop",
+      "quality": "Q5",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "full-corn",
+      "itemType": "seed",
+      "quality": "Q1",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "full-corn",
+      "itemType": "seed",
+      "quality": "Q2",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "full-corn",
+      "itemType": "seed",
+      "quality": "Q3",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "full-corn",
+      "itemType": "seed",
+      "quality": "Q4",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "full-corn",
+      "itemType": "seed",
+      "quality": "Q5",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "spider-cotton",
+      "itemType": "crop",
+      "quality": "Q0",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "spider-cotton",
+      "itemType": "seed",
+      "quality": "Q0",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "red-radish",
+      "itemType": "crop",
+      "quality": "Q1",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "red-radish",
+      "itemType": "crop",
+      "quality": "Q2",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "red-radish",
+      "itemType": "crop",
+      "quality": "Q3",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "red-radish",
+      "itemType": "crop",
+      "quality": "Q4",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "red-radish",
+      "itemType": "crop",
+      "quality": "Q5",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "red-radish",
+      "itemType": "seed",
+      "quality": "Q1",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "red-radish",
+      "itemType": "seed",
+      "quality": "Q2",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "red-radish",
+      "itemType": "seed",
+      "quality": "Q3",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "red-radish",
+      "itemType": "seed",
+      "quality": "Q4",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "red-radish",
+      "itemType": "seed",
+      "quality": "Q5",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "new-moon-potato",
+      "itemType": "crop",
+      "quality": "Q1",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "new-moon-potato",
+      "itemType": "crop",
+      "quality": "Q2",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "new-moon-potato",
+      "itemType": "crop",
+      "quality": "Q3",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "new-moon-potato",
+      "itemType": "crop",
+      "quality": "Q4",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "new-moon-potato",
+      "itemType": "crop",
+      "quality": "Q5",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "new-moon-potato",
+      "itemType": "seed",
+      "quality": "Q1",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "new-moon-potato",
+      "itemType": "seed",
+      "quality": "Q2",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "new-moon-potato",
+      "itemType": "seed",
+      "quality": "Q3",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "new-moon-potato",
+      "itemType": "seed",
+      "quality": "Q4",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "new-moon-potato",
+      "itemType": "seed",
+      "quality": "Q5",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "sweet-cabbage",
+      "itemType": "crop",
+      "quality": "Q1",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "sweet-cabbage",
+      "itemType": "crop",
+      "quality": "Q2",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "sweet-cabbage",
+      "itemType": "crop",
+      "quality": "Q3",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "sweet-cabbage",
+      "itemType": "crop",
+      "quality": "Q4",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "sweet-cabbage",
+      "itemType": "crop",
+      "quality": "Q5",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "sweet-cabbage",
+      "itemType": "seed",
+      "quality": "Q1",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "sweet-cabbage",
+      "itemType": "seed",
+      "quality": "Q2",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "sweet-cabbage",
+      "itemType": "seed",
+      "quality": "Q3",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "sweet-cabbage",
+      "itemType": "seed",
+      "quality": "Q4",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "sweet-cabbage",
+      "itemType": "seed",
+      "quality": "Q5",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "retchilf",
+      "itemType": "crop",
+      "quality": "Q1",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "retchilf",
+      "itemType": "crop",
+      "quality": "Q2",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "retchilf",
+      "itemType": "crop",
+      "quality": "Q3",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "retchilf",
+      "itemType": "crop",
+      "quality": "Q4",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "retchilf",
+      "itemType": "crop",
+      "quality": "Q5",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "retchilf",
+      "itemType": "seed",
+      "quality": "Q1",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "retchilf",
+      "itemType": "seed",
+      "quality": "Q2",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "retchilf",
+      "itemType": "seed",
+      "quality": "Q3",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "retchilf",
+      "itemType": "seed",
+      "quality": "Q4",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "retchilf",
+      "itemType": "seed",
+      "quality": "Q5",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "pepe",
+      "itemType": "crop",
+      "quality": "Q1",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "pepe",
+      "itemType": "crop",
+      "quality": "Q2",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "pepe",
+      "itemType": "crop",
+      "quality": "Q3",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "pepe",
+      "itemType": "crop",
+      "quality": "Q4",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "pepe",
+      "itemType": "crop",
+      "quality": "Q5",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "pepe",
+      "itemType": "seed",
+      "quality": "Q1",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "pepe",
+      "itemType": "seed",
+      "quality": "Q2",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "pepe",
+      "itemType": "seed",
+      "quality": "Q3",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "pepe",
+      "itemType": "seed",
+      "quality": "Q4",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "pepe",
+      "itemType": "seed",
+      "quality": "Q5",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "moist-tomato",
+      "itemType": "crop",
+      "quality": "Q1",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "moist-tomato",
+      "itemType": "crop",
+      "quality": "Q2",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "moist-tomato",
+      "itemType": "crop",
+      "quality": "Q3",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "moist-tomato",
+      "itemType": "crop",
+      "quality": "Q4",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "moist-tomato",
+      "itemType": "crop",
+      "quality": "Q5",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "moist-tomato",
+      "itemType": "seed",
+      "quality": "Q1",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "moist-tomato",
+      "itemType": "seed",
+      "quality": "Q2",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "moist-tomato",
+      "itemType": "seed",
+      "quality": "Q3",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "moist-tomato",
+      "itemType": "seed",
+      "quality": "Q4",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "moist-tomato",
+      "itemType": "seed",
+      "quality": "Q5",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "suimitsuka",
+      "itemType": "crop",
+      "quality": "Q1",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "suimitsuka",
+      "itemType": "crop",
+      "quality": "Q2",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "suimitsuka",
+      "itemType": "crop",
+      "quality": "Q3",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "suimitsuka",
+      "itemType": "crop",
+      "quality": "Q4",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "suimitsuka",
+      "itemType": "crop",
+      "quality": "Q5",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "suimitsuka",
+      "itemType": "seed",
+      "quality": "Q1",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "suimitsuka",
+      "itemType": "seed",
+      "quality": "Q2",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "suimitsuka",
+      "itemType": "seed",
+      "quality": "Q3",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "suimitsuka",
+      "itemType": "seed",
+      "quality": "Q4",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "suimitsuka",
+      "itemType": "seed",
+      "quality": "Q5",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "gold-pumpkin",
+      "itemType": "crop",
+      "quality": "Q1",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "gold-pumpkin",
+      "itemType": "crop",
+      "quality": "Q2",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "gold-pumpkin",
+      "itemType": "crop",
+      "quality": "Q3",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "gold-pumpkin",
+      "itemType": "crop",
+      "quality": "Q4",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "gold-pumpkin",
+      "itemType": "crop",
+      "quality": "Q5",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "gold-pumpkin",
+      "itemType": "seed",
+      "quality": "Q1",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "gold-pumpkin",
+      "itemType": "seed",
+      "quality": "Q2",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "gold-pumpkin",
+      "itemType": "seed",
+      "quality": "Q3",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "gold-pumpkin",
+      "itemType": "seed",
+      "quality": "Q4",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "gold-pumpkin",
+      "itemType": "seed",
+      "quality": "Q5",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    }
+  ]
+}
