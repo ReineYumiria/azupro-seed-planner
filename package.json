@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "test": "node --test",
-    "benchmark": "node tests/benchmark.js"
+    "benchmark": "node tests/benchmark.js",
+    "dev": "node scripts/serve.mjs",
+    "test:browser": "node tests/browser/run.mjs"
   },
   "engines": {
     "node": ">=22"

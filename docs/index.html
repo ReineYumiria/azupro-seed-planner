@@ -1,1 +1,74 @@
-<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Azupro Seed Planner</title><h1>Azupro Seed Planner</h1><p>アズプロ農園作付計画ツール — Phase 1 計算エンジン検証版</p><p>UIはPhase 2で実装予定です。成熟時間は実測に基づく近似です。</p><a href="guide.html">仕様と前提</a><footer>Yumiria Family · Reine Mitsuki Yumiria</footer></html>
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Azupro Seed Planner｜アズプロ農園作付計画ツール</title>
+<link rel="icon" href="assets/seed.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#warehouse">種倉庫へ移動</a>
+<header class="site-header"><a class="brand" href="index.html"><img src="assets/seed.svg" width="42" height="42" alt=""><span>Azupro <strong>Seed Planner</strong><small>アズプロ農園作付計画ツール</small></span></a><nav aria-label="メイン"><span class="phase-tag">PHASE 2 · PREVIEW</span><a href="guide.html">使い方 <span aria-hidden="true">↗</span></a></nav></header>
+<main>
+<div class="intro"><div><p class="eyebrow">A LITTLE PLANNING, A GREENER FARM.</p><h1><span>次のお出かけまで、</span><wbr><span>畑を動かそう。</span></h1><p>種倉庫を入れるだけ。全区画がいつまで動くか、すぐにわかります。</p></div><span class="local-badge"><span aria-hidden="true">●</span> すべて端末内で計算</span></div>
+<div id="app-message" class="notice" role="alert" hidden></div>
+<noscript><p class="notice">このツールを使うにはJavaScriptを有効にしてください。</p></noscript>
+<section class="panel farm-panel" aria-labelledby="farm-heading">
+<div class="section-heading"><div><span class="step">01</span><h2 id="farm-heading">農園の設定</h2></div><span class="muted">ゲーム内の表示値をそのまま入力</span></div>
+<form id="farm-settings" novalidate>
+<div class="settings-grid">
+<fieldset class="plot-counts"><legend class="visually-hidden">畑の区画</legend><div class="plot-inputs">
+<label>通常区画数<div class="input-unit"><input id="normal-plots" type="number" min="0" step="1" value="4" required aria-describedby="plot-help"><span>区画</span></div></label>
+<label>沃土区画数<div class="input-unit"><input id="fertile-plots" type="number" min="0" step="1" value="0" required aria-describedby="plot-help"><span>区画</span></div></label>
+</div><p class="plot-summary">合計 <output id="total-plots" aria-live="polite">4</output> 区画 <span>成熟時間は共通</span></p><p id="plot-help" class="field-help">合計1区画以上で計算できます。</p></fieldset>
+<label>畑仕事パイオニア<select id="sowing"><option value="none">なし</option><option value="I">I · 3%</option><option value="II">II · 5%</option><option value="III">III · 10%</option></select></label>
+<label>水やりパイオニア<select id="watering"><option value="none">なし</option><option value="I">I · 3%</option><option value="II">II · 5%</option><option value="III">III · 10%</option></select></label>
+<div class="growth-field"><label for="growth">水やり職種補正率</label><div class="percent-control"><div class="input-unit"><input id="growth" type="number" min="0" max="99" step="any" value="0" required aria-describedby="growth-help"><span>%</span></div><div class="percent-buttons"><button id="growth-up" type="button" aria-label="職種補正率を1ポイント上げる" title="1パーセントポイント増やす">▲</button><button id="growth-down" type="button" aria-label="職種補正率を1ポイント下げる" title="1パーセントポイント減らす">▼</button></div></div></div>
+<div class="reduction-field"><span class="field-label">成熟時間短縮率</span><output id="reduction">0.00<span>%</span></output><small>3つの補正から自動計算</small></div>
+<fieldset class="target-field"><legend>目標放置時間</legend><div class="time-inputs"><label><input id="target-hours" aria-label="目標放置時間（時間）" type="number" min="0" step="1" value="2" required><span>時間</span></label><label><input id="target-minutes" aria-label="目標放置時間（分）" type="number" min="0" max="59" step="1" value="0" required><span>分</span></label></div></fieldset>
+</div>
+<p id="farm-save-status" class="save-status" role="status">農園設定と高品質優先設定をこのブラウザーに自動保存します。</p>
+<p id="preferences-save-status" class="save-status" role="status" hidden></p>
+<p class="field-help" id="growth-help">8%は「8」、8.25%は「8.25」と入力。▲▼と矢印キーは1ポイントずつ変更します。</p>
+</form>
+</section>
+
+<div class="workspace">
+<section class="panel warehouse-panel" id="warehouse" aria-labelledby="warehouse-heading">
+<div class="section-heading"><div><span class="step">02</span><h2 id="warehouse-heading">種倉庫</h2><span class="count-badge" id="warehouse-count">0 / 12 枠</span></div><div class="warehouse-header-actions"><span id="free-slots" class="muted">空き 12 枠</span><button id="clear-warehouse" type="button" disabled>全削除</button></div></div>
+<div class="warehouse-toolbar"><p>種を追加して、作付計画を始めましょう。</p><label class="switch"><input id="high-quality" type="checkbox"><span class="switch-track" aria-hidden="true"></span>高品質を優先</label></div>
+<form id="add-form" class="add-form" novalidate>
+<label class="add-crop-label">作物<select id="add-crop" required></select></label>
+<label>品質<select id="add-quality" required></select></label>
+<label>種の数量<input id="add-quantity" type="number" min="1" step="1" value="1" required></label>
+<button id="add-button" class="primary" type="submit">＋ 種を追加</button>
+<p id="add-help" class="field-help">同じ作物・品質は自動で合流します。</p>
+</form>
+<a class="mobile-result-link" href="#results"><span>全区画維持 <strong id="mobile-full-time">—</strong></span><span>全成熟完了 <strong id="mobile-completion">—</strong></span></a>
+<div id="warehouse-grid" class="warehouse-grid" aria-label="登録した種と空き枠"></div>
+<p class="warehouse-note"><span aria-hidden="true">↕</span> 上下ボタン、または「移動」をドラッグして手動順を変更できます。<br>高品質優先中も、手動順はそのまま保持します。</p>
+<p id="save-status" class="save-status" role="status">種倉庫はこのブラウザーに自動保存します（作物・品質・数量・手動順を保存）。</p>
+</section>
+<aside class="results-column" aria-labelledby="results-heading">
+<section class="result-hero" id="results" aria-busy="true"><div class="section-heading"><div><span class="step">03</span><h2 id="results-heading">作付計画</h2></div><span class="live-badge">LIVE</span></div>
+<div class="main-metrics"><div class="main-metric"><p class="hero-label">全区画稼働維持時間</p><output id="full-time" class="hero-time">—</output><p class="hero-caption">最初の区画が、種切れで止まるまで</p></div><div class="main-metric"><p class="hero-label">全成熟完了時間</p><output id="completion" class="hero-time">—</output><p class="hero-caption">最後の作物が育ち、すべての区画が止まるまで</p></div></div>
+<div class="startup-panel"><dl class="startup-metrics"><div><dt>開始時の稼働区画数</dt><dd id="startup-active">—</dd></div><div><dt>開始時の稼働率</dt><dd id="startup-rate">—</dd></div><div><dt>開始時の空き区画</dt><dd id="startup-empty">—</dd></div><div><dt>全区画で開始するための不足種</dt><dd id="startup-missing">—</dd></div></dl><p id="seed-shortage" role="status"></p></div>
+<div id="target-verdict" class="target-verdict" role="status">種を追加すると、目標時間と比較できます。</div>
+<div class="target-facts"><span>目標 <strong id="target-label">2時間</strong></span><span id="margin">—</span></div></section>
+
+<section class="panel metrics-panel" aria-label="計算結果の詳細"><dl class="metrics">
+<div><dt>種総数</dt><dd id="total-seeds">0 <small>個</small></dd></div><div><dt>目標到達時の稼働区画</dt><dd id="target-active">0 / 4 <small>区画</small></dd></div>
+<div><dt>種倉庫枯渇時間</dt><dd id="exhaustion">—</dd><span>最後の種を播くまで</span></div>
+<div><dt>総区画稼働時間</dt><dd id="total-plot-time">—</dd><span>すべての区画の稼働時間の合計</span></div><div><dt>理論平均稼働時間</dt><dd id="average-time">—</dd><span>総区画稼働時間 ÷ 区画数</span></div>
+</dl></section>
+<section class="panel chart-panel" aria-labelledby="chart-heading"><div class="section-heading"><h2 id="chart-heading">稼働区画の推移</h2><span class="chart-key">━ 稼働中 <i>┊ 目標</i></span></div><div id="chart"></div><p id="chart-description" class="field-help">経過時間に沿って、稼働中の区画数を表示します。</p></section>
+<p class="estimate-note">実測に基づく近似です。種まき・水やり・収穫の作業時間は含みません。水不足や確率効果などは計算対象外です。<a href="guide.html#assumptions">計算の前提を見る</a></p>
+</aside>
+</div>
+</main>
+<footer class="site-footer"><span>Yumiria Family <span aria-hidden="true">／</span> Reine Mitsuki Yumiria</span><span>非公式ファンメイドツール · 無料 · ゲーム画像未同梱</span></footer>
+</body></html>

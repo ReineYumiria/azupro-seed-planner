@@ -1,0 +1,17 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {cropsInBagOrder,parseGrowthPercent,stepGrowthPercent,startupSummary,readFarmSettings} from '../docs/js/ui-model.js';
+import {simulate} from '../docs/js/simulator.js';
+import {validateIconManifest} from '../docs/js/master.js';
+const crops=JSON.parse(readFileSync(new URL('../docs/data/crops.json',import.meta.url)));
+const manifest=JSON.parse(readFileSync(new URL('../docs/data/icon-manifest.json',import.meta.url)));
+const ids=['gold-wheat','full-corn','red-radish','new-moon-potato','retchilf','moist-tomato','suimitsuka','sweet-cabbage','gold-pumpkin','moon-flax','spider-cotton','pepe'];
+test('オーナー確認済みバッグ順、元マスターの配列・ID・画像対応は保持',()=>{const before=structuredClone(crops);assert.deepEqual(cropsInBagOrder(crops).map(c=>c.id),ids);assert.deepEqual(crops,before);assert.equal(validateIconManifest(manifest,crops),manifest);});
+test('バッグ順を変えても保存IDと計算・手動優先順位は変化しない',()=>{const warehouse={slots:[{id:'a',cropId:'moon-flax',quality:'Q0',quantity:5,priority:0},{id:'b',cropId:'gold-wheat',quality:'Q5',quantity:2,priority:1}]};const run=source=>simulate({warehouse,crops:source,plots:4,highQuality:true});assert.deepEqual(run(cropsInBagOrder(crops)),run(crops));assert.equal(warehouse.slots[0].cropId,'moon-flax');});
+test('表示順が未設定の将来作物は最後、重複・不正順序は拒否',()=>{const extended=[{id:'future'},...crops];assert.equal(cropsInBagOrder(extended).at(-1).id,'future');assert.throws(()=>cropsInBagOrder([{bagOrder:1},{bagOrder:1}]));assert.throws(()=>cropsInBagOrder([{bagOrder:.5}]));});
+for(const [raw,expected]of [['8',.08],['8.25',.0825],['0',0],['99',.99],['7.31',.0731]])test(`職種率%入力 ${raw}`,()=>assert.equal(parseGrowthPercent(raw),expected));
+for(const raw of ['','8.251','-1','99.01','NaN','Infinity'])test(`職種率%不正 ${raw}`,()=>assert.throws(()=>parseGrowthPercent(raw)));
+for(const [raw,direction,expected]of [['8',1,'9'],['8',-1,'7'],['8.25',1,'9.25'],['8.25',-1,'7.25'],['98.75',1,'99'],['0.25',-1,'0'],['99',1,'99'],['0',-1,'0']])test(`1ポイント操作 ${raw}/${direction}`,()=>assert.equal(stepGrowthPercent(raw,direction),expected));
+test('小数%のエンジン変換と精度は維持',()=>{const settings=readFarmSettings({normalPlots:'4',fertilePlots:'0',sowing:'none',watering:'none',growthPercent:'8.25',hours:'2',minutes:'0'});assert.equal(settings.modifiers.growth,.0825);assert.equal(simulate({warehouse:{slots:[]},crops,...settings}).durations['gold-wheat'],825.75);});
+for(const [seeds,plots,active,empty,missing,percent]of [[0,90,0,90,90,0],[72,90,72,18,18,80],[90,90,90,0,0,100],[91,90,90,0,0,100]])test(`開始時稼働 種${seeds}/区画${plots}`,()=>{const result=simulate({warehouse:{slots:seeds?[{id:'a',cropId:'moon-flax',quality:'Q0',quantity:seeds,priority:0}]:[]},crops,plots});assert.deepEqual(startupSummary(result,plots),{activePlots:active,totalPlots:plots,utilizationPercent:percent,emptyPlots:empty,missingSeeds:missing});if(seeds<plots)assert.equal(result.fullOperationSeconds,0);if(seeds)assert.ok(result.completionSeconds>0);});

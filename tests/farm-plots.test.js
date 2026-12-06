@@ -1,0 +1,32 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {LIMITS} from '../docs/js/limits.js';
+import {normalizePlotCounts,totalPlots,loadPlotCounts,savePlotCounts,FARM_PLOTS_STORAGE_KEY,DEFAULT_PLOT_COUNTS} from '../docs/js/farm-plots.js';
+import {readFarmSettings,readPlotInputs} from '../docs/js/ui-model.js';
+import {simulate} from '../docs/js/simulator.js';
+const crops=JSON.parse(readFileSync(new URL('../docs/data/crops.json',import.meta.url)));
+const base={sowing:'III',watering:'III',growthPercent:'8.00',hours:'2',minutes:'0'};
+const settings=(normal,fertile)=>readFarmSettings({...base,normalPlots:String(normal),fertilePlots:String(fertile)});
+const storage=(raw=null)=>{const map=new Map(raw===null?[]:[[FARM_PLOTS_STORAGE_KEY,raw]]);return {getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v),map};};
+for(const [normal,fertile]of [[4,0],[0,4],[2,2],[0,1],[1,0],[500,500],[0,LIMITS.plots]])test(`区画内訳 ${normal}+${fertile}`,()=>{const s=settings(normal,fertile);assert.equal(s.plots,normal+fertile);assert.equal(s.normalPlots,normal);assert.equal(s.fertilePlots,fertile);});
+test('同じ合計区画数なら全計算結果が一致する',()=>{
+ const warehouse={slots:[{id:'a',cropId:'moon-flax',quality:'Q0',quantity:25,priority:0},{id:'b',cropId:'gold-wheat',quality:'Q5',quantity:7,priority:1}]};
+ const results=[[4,0],[0,4],[1,3],[2,2],[3,1]].map(([n,f])=>simulate({warehouse,crops,...settings(n,f)}));
+ for(const result of results)assert.deepEqual(result,results[0]);
+});
+test('0+0は設定として保存可能だが計算は案内付きで拒否',()=>{assert.deepEqual(normalizePlotCounts({normalPlots:0,fertilePlots:0}),{normalPlots:0,fertilePlots:0});assert.throws(()=>settings(0,0),/合計0区画/);const s=storage();savePlotCounts(s,{normalPlots:0,fertilePlots:0});assert.deepEqual(loadPlotCounts(s),{normalPlots:0,fertilePlots:0});});
+for(const [normalPlots,fertilePlots]of [[-1,4],[4,-1],[.5,4],[4,.5],[NaN,0],[0,Infinity],[null,4],['4',0],[true,0],[1001,0],[0,1001],[1000,1]])test(`不正区画内訳 ${normalPlots}+${fertilePlots}`,()=>assert.throws(()=>normalizePlotCounts({normalPlots,fertilePlots})));
+for(const pair of [{normalPlots:'',fertilePlots:'4'},{normalPlots:'4',fertilePlots:''},{normalPlots:' ',fertilePlots:'0'},{normalPlots:'4',fertilePlots:'NaN'},{normalPlots:'999',fertilePlots:'2'}])test(`不正UI内訳 ${JSON.stringify(pair)}`,()=>assert.throws(()=>readPlotInputs(pair)));
+test('既定値はコピーを返し、合計は導出値',()=>{const s=storage(),a=loadPlotCounts(s);assert.deepEqual(a,DEFAULT_PLOT_COUNTS);a.normalPlots=100;assert.equal(loadPlotCounts(s).normalPlots,4);assert.equal(totalPlots({normalPlots:3,fertilePlots:2,plots:999}),5);});
+test('新形式保存は内訳だけを保持し、合計・未知項目を保存しない',()=>{const s=storage();savePlotCounts(s,{normalPlots:3,fertilePlots:2,plots:999,metadata:{x:1}});assert.deepEqual(JSON.parse(s.getItem(FARM_PLOTS_STORAGE_KEY)),{version:1,normalPlots:3,fertilePlots:2});assert.deepEqual(loadPlotCounts(s),{normalPlots:3,fertilePlots:2});});
+for(const plots of [1,4,LIMITS.plots])test(`旧形式 ${plots}区画を通常へ移行`,()=>{const raw=JSON.stringify({version:1,plots}),s=storage(raw);assert.deepEqual(loadPlotCounts(s),{normalPlots:plots,fertilePlots:0});assert.equal(s.getItem(FARM_PLOTS_STORAGE_KEY),raw);savePlotCounts(s,loadPlotCounts(s));assert.deepEqual(JSON.parse(s.getItem(FARM_PLOTS_STORAGE_KEY)),{version:1,normalPlots:plots,fertilePlots:0});});
+test('旧UI単一区画APIは維持、混在時は新形式を採用',()=>{assert.equal(readFarmSettings({...base,plots:'4'}).normalPlots,4);const s=readFarmSettings({...base,plots:'999',normalPlots:'2',fertilePlots:'3'});assert.equal(s.plots,5);});
+for(const value of [null,{version:2},{version:1,plots:0},{version:1,plots:'4'},{version:1,plots:1001},{version:1,normalPlots:4},{version:1,fertilePlots:4},{version:1,normalPlots:1000,fertilePlots:1}])test(`不正保存 ${JSON.stringify(value)}`,()=>{const raw=JSON.stringify(value),s=storage(raw);assert.throws(()=>loadPlotCounts(s));assert.equal(s.getItem(FARM_PLOTS_STORAGE_KEY),raw);});
+test('区画保存の破損・サイズ制限・失敗でも他データと正常値を保護',()=>{
+ const s=storage();s.setItem('azupro-seed-planner:v1','warehouse-value');savePlotCounts(s,{normalPlots:4,fertilePlots:2});const before=s.getItem(FARM_PLOTS_STORAGE_KEY);
+ assert.throws(()=>savePlotCounts(s,{normalPlots:1000,fertilePlots:1}));assert.equal(s.getItem(FARM_PLOTS_STORAGE_KEY),before);
+ const fail={getItem:s.getItem,setItem:()=>{throw Error('QuotaExceededError');}};assert.throws(()=>savePlotCounts(fail,{normalPlots:3,fertilePlots:3}));assert.equal(s.getItem(FARM_PLOTS_STORAGE_KEY),before);assert.equal(s.getItem('azupro-seed-planner:v1'),'warehouse-value');
+ assert.throws(()=>loadPlotCounts(storage('{broken')));
+ const raw=JSON.stringify({version:1,plots:4});assert.deepEqual(loadPlotCounts(storage(raw+' '.repeat(LIMITS.storageCharacters-raw.length))),{normalPlots:4,fertilePlots:0});assert.throws(()=>loadPlotCounts(storage(raw+' '.repeat(LIMITS.storageCharacters-raw.length+1))));
+});

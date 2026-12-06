@@ -3,72 +3,84 @@
     "id": "gold-wheat",
     "name": "金麦",
     "baseSeconds": 900,
-    "hasQuality": true
+    "hasQuality": true,
+    "bagOrder": 1
   },
   {
     "id": "moon-flax",
     "name": "月光麻",
     "baseSeconds": 1800,
-    "hasQuality": false
+    "hasQuality": false,
+    "bagOrder": 10
   },
   {
     "id": "full-corn",
     "name": "まんぷくコーン",
     "baseSeconds": 1800,
-    "hasQuality": true
+    "hasQuality": true,
+    "bagOrder": 2
   },
   {
     "id": "spider-cotton",
     "name": "クモノワタ",
     "baseSeconds": 1800,
-    "hasQuality": false
+    "hasQuality": false,
+    "bagOrder": 11
   },
   {
     "id": "red-radish",
     "name": "紅あまダイコン",
     "baseSeconds": 2700,
-    "hasQuality": true
+    "hasQuality": true,
+    "bagOrder": 3
   },
   {
     "id": "new-moon-potato",
     "name": "シンゲツイモ",
     "baseSeconds": 3600,
-    "hasQuality": true
+    "hasQuality": true,
+    "bagOrder": 4
   },
   {
     "id": "sweet-cabbage",
     "name": "あまキャベツ",
     "baseSeconds": 3600,
-    "hasQuality": true
+    "hasQuality": true,
+    "bagOrder": 8
   },
   {
     "id": "retchilf",
     "name": "レッチルフ",
     "baseSeconds": 5400,
-    "hasQuality": true
+    "hasQuality": true,
+    "bagOrder": 5
   },
   {
     "id": "pepe",
     "name": "ペペ",
     "baseSeconds": 5400,
-    "hasQuality": true
+    "hasQuality": true,
+    "bagOrder": 12
   },
   {
     "id": "moist-tomato",
     "name": "潤いトマト",
     "baseSeconds": 7200,
-    "hasQuality": true
+    "hasQuality": true,
+    "bagOrder": 6
   },
   {
     "id": "suimitsuka",
     "name": "スイミツカ",
     "baseSeconds": 14400,
-    "hasQuality": true
+    "hasQuality": true,
+    "bagOrder": 7
   },
   {
     "id": "gold-pumpkin",
     "name": "キンサカボチャ",
     "baseSeconds": 14400,
-    "hasQuality": true
+    "hasQuality": true,
+    "bagOrder": 9
   }
 ]

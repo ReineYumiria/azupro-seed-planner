@@ -1,0 +1,15 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {readFarmSettings,editSlot,moveSlot,iconPath} from '../docs/js/ui-model.js';
+import {simulate} from '../docs/js/simulator.js';
+const crops=JSON.parse(readFileSync(new URL('../docs/data/crops.json',import.meta.url)));
+const manifest=JSON.parse(readFileSync(new URL('../docs/data/icon-manifest.json',import.meta.url)));
+const raw={plots:'4',sowing:'III',watering:'III',growthPercent:'8.00',hours:'1',minutes:'30'};
+const slots=[{id:'a',cropId:'gold-wheat',quality:'Q1',quantity:2,priority:0},{id:'b',cropId:'moon-flax',quality:'Q0',quantity:3,priority:1},{id:'c',cropId:'gold-wheat',quality:'Q5',quantity:1,priority:2}];
+test('UIの%・ランク・時間分を承認エンジンへ変換',()=>{const settings=readFarmSettings(raw);assert.equal(settings.modifiers.growth,.08);assert.equal(settings.targetSeconds,5400);assert.ok(Math.abs(settings.reductionPercent-25.48)<1e-10);assert.equal(simulate({warehouse:{slots},crops,...settings}).durations['gold-wheat'],670.68);});
+for(const patch of [{plots:''},{plots:'0'},{growthPercent:'7.311'},{hours:'1.5'},{minutes:'60'},{sowing:'IV'},{growthPercent:'NaN'}])test(`UI不正入力 ${JSON.stringify(patch)}`,()=>assert.throws(()=>readFarmSettings({...raw,...patch})));
+test('カード変更時は合流し対象IDと順位を維持、元データ不変',()=>{const before=structuredClone(slots);const w=editSlot({slots},'c',{quality:'Q1'},crops);assert.equal(w.slots.length,2);assert.equal(w.slots[0].quantity,3);assert.equal(w.slots[0].id,'a');assert.deepEqual(slots,before);});
+test('不正編集は元データを保持',()=>{const before=structuredClone(slots);assert.throws(()=>editSlot({slots},'a',{quantity:-1},crops));assert.deepEqual(slots,before);});
+test('上下・ドラッグの共通移動は手動順位を更新',()=>{const w=moveSlot({slots},'a',2,crops);assert.deepEqual(w.slots.map(s=>s.id),['b','c','a']);assert.deepEqual(w.slots.map(s=>s.priority),[0,1,2]);assert.equal(slots[0].priority,0);});
+test('未登録画像とパス不正は代替表示へ、作物/種を区別',()=>{assert.equal(iconPath(manifest,'gold-wheat','Q1'),null);for(const itemType of ['seed','crop']){const m={entries:[{cropId:'gold-wheat',quality:'Q1',itemType,status:'registered',filename:'test icon.png'}]};assert.equal(iconPath(m,'gold-wheat','Q1',itemType),'assets/icons/test%20icon.png');m.entries[0].filename='https://evil/x.png';assert.equal(iconPath(m,'gold-wheat','Q1',itemType),null);}});
