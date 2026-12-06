@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { calculateMaturity } from '../docs/js/calculator.js';
-import { addSeeds, resizeWarehouse, orderSlots, validateWarehouse } from '../docs/js/seed-warehouse.js';
+import { addSeeds, orderSlots, validateWarehouse } from '../docs/js/seed-warehouse.js';
 import { simulate } from '../docs/js/simulator.js';
 import { saveWarehouse, loadWarehouse } from '../docs/js/storage.js';
 const crops = JSON.parse(readFileSync(new URL('../docs/data/crops.json', import.meta.url)));
@@ -26,12 +26,12 @@ test('品質優先は手動順を変更しない・同品質は手動順',()=>{
  assert.deepEqual(orderSlots(slots).map(s=>s.id),['c','d','a','b']);
  assert.deepEqual(orderSlots(slots,true).map(s=>s.id),['d','b','a','c']); assert.deepEqual(slots,before);
 });
-test('合流・容量超過・元データ保全',()=>{
+test('合流・固定容量・元データ保全',()=>{
  const w={capacity:12,slots:[slot(2)]};
  const next=addSeeds(w,slot(3),crops);
  assert.equal(next.slots[0].quantity,5);assert.equal(next.slots[0].id,'a');assert.equal(w.slots[0].quantity,2);
  const w2=addSeeds(next,slot(1,'gold-wheat','Q1'),crops,()=> 'b');
- assert.equal(validateWarehouse(resizeWarehouse(w2,1,crops),crops).overCapacity,true);
+ assert.equal(validateWarehouse(w2,crops).overCapacity,false);
 });
 test('不正入力・品質・重複ID・補正',()=>{
  for(const quantity of [-1,0,1.5,NaN,Infinity,'2',1e9+1])assert.throws(()=>run([slot(quantity)]));
@@ -51,14 +51,14 @@ test('目標境界・停止数と達成の区別',()=>{
 });
 test('保存往復・破損は黙って上書きしない',()=>{
  const map=new Map();const storage={getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v)};
- assert.deepEqual(loadWarehouse(storage,crops),{capacity:12,slots:[]});
- const w={capacity:12,slots:[slot(5)]};saveWarehouse(storage,w,crops);assert.deepEqual(loadWarehouse(storage,crops),w);
+ assert.deepEqual(loadWarehouse(storage,crops),{slots:[]});
+ const w={capacity:12,slots:[slot(5)]};saveWarehouse(storage,w,crops);assert.deepEqual(loadWarehouse(storage,crops),{slots:w.slots});
  storage.setItem('azupro-seed-planner:v1','{"version":2}');assert.throws(()=>loadWarehouse(storage,crops));
 });
 test('混在の単純実装照合・不変条件・再現性 200ケース',()=>{
  let seed=20261206;const random=n=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed%n;};
  for(let k=0;k<200;k++){
- const plots=1+random(12),highQuality=!!random(2);
+ const plots=1+(k%12),highQuality=!!(Math.floor(k/12)%2);
  const slots=[slot(1+random(90),'gold-wheat','Q1',random(5),'a'),slot(1+random(90),'moon-flax','Q0',random(5),'b'),slot(1+random(90),'gold-wheat','Q5',random(5),'c'),slot(1+random(90),'spider-cotton','Q0',random(5),'d')];
  const modifiers={sowing:.03,watering:.05,growth:.073};
  const r=run(slots,{plots,highQuality,modifiers});const ends=Array(plots).fill(0);let empty=0;
