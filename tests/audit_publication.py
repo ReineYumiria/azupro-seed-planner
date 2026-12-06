@@ -24,7 +24,7 @@ def inspect(label,path,data):
  if path.endswith('.svg') and path not in allowed_svg:issues.append([label,path,'unapproved SVG'])
  try:text=data.decode('utf-8')
  except UnicodeError:issues.append([label,path,'non UTF-8 asset']);return
- if re.search(r'<sv[g](?:\s|>)',text) and data!=pathlib.Path('docs/assets/seed.svg').read_bytes():issues.append([label,path,'unapproved SVG content'])
+ if re.search(r'<sv[g](?:\s|>)',text) and data.replace(bytes([13,10]),bytes([10]))!=pathlib.Path('docs/assets/seed.svg').read_bytes().replace(bytes([13,10]),bytes([10])):issues.append([label,path,'unapproved SVG content'])
  for name,pattern in patterns.items():
   if pattern.search(text):issues.append([label,path,name])
 files=git('ls-files','--cached','--others','--exclude-standard','-z').decode().split('\0')[:-1]
