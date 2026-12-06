@@ -1,0 +1,120 @@
+{
+  "version": 1,
+  "crops": [
+    {
+      "id": "gold-wheat",
+      "name": "金麦",
+      "hasQuality": true,
+      "path": "../assets/recognition/seeds/gold-wheat.png"
+    },
+    {
+      "id": "moon-flax",
+      "name": "月光麻",
+      "hasQuality": false,
+      "path": "../assets/recognition/seeds/moon-flax.png"
+    },
+    {
+      "id": "full-corn",
+      "name": "まんぷくコーン",
+      "hasQuality": true,
+      "path": "../assets/recognition/seeds/full-corn.png"
+    },
+    {
+      "id": "spider-cotton",
+      "name": "クモノワタ",
+      "hasQuality": false,
+      "path": "../assets/recognition/seeds/spider-cotton.png"
+    },
+    {
+      "id": "red-radish",
+      "name": "紅あまダイコン",
+      "hasQuality": true,
+      "path": "../assets/recognition/seeds/red-radish.png"
+    },
+    {
+      "id": "new-moon-potato",
+      "name": "シンゲツイモ",
+      "hasQuality": true,
+      "path": "../assets/recognition/seeds/new-moon-potato.png"
+    },
+    {
+      "id": "sweet-cabbage",
+      "name": "あまキャベツ",
+      "hasQuality": true,
+      "path": "../assets/recognition/seeds/sweet-cabbage.png"
+    },
+    {
+      "id": "retchilf",
+      "name": "レッチルフ",
+      "hasQuality": true,
+      "path": "../assets/recognition/seeds/retchilf.png"
+    },
+    {
+      "id": "pepe",
+      "name": "ペペ",
+      "hasQuality": true,
+      "path": "../assets/recognition/seeds/pepe.png"
+    },
+    {
+      "id": "moist-tomato",
+      "name": "潤いトマト",
+      "hasQuality": true,
+      "path": "../assets/recognition/seeds/moist-tomato.png"
+    },
+    {
+      "id": "suimitsuka",
+      "name": "スイミツカ",
+      "hasQuality": true,
+      "path": "../assets/recognition/seeds/suimitsuka.png"
+    },
+    {
+      "id": "gold-pumpkin",
+      "name": "キンサカボチャ",
+      "hasQuality": true,
+      "path": "../assets/recognition/seeds/gold-pumpkin.png"
+    }
+  ],
+  "digits": [
+    {
+      "digit": "0",
+      "path": "../assets/recognition/digits/0.png"
+    },
+    {
+      "digit": "1",
+      "path": "../assets/recognition/digits/1.png"
+    },
+    {
+      "digit": "2",
+      "path": "../assets/recognition/digits/2.png"
+    },
+    {
+      "digit": "3",
+      "path": "../assets/recognition/digits/3.png"
+    },
+    {
+      "digit": "4",
+      "path": "../assets/recognition/digits/4.png"
+    },
+    {
+      "digit": "5",
+      "path": "../assets/recognition/digits/5.png"
+    },
+    {
+      "digit": "6",
+      "path": "../assets/recognition/digits/6.png"
+    },
+    {
+      "digit": "7",
+      "path": "../assets/recognition/digits/7.png"
+    },
+    {
+      "digit": "8",
+      "path": "../assets/recognition/digits/8.png"
+    },
+    {
+      "digit": "9",
+      "path": "../assets/recognition/digits/9.png"
+    }
+  ],
+  "title": "../assets/recognition/title.png"
+}

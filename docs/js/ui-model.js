@@ -41,7 +41,9 @@ export function moveSlot(warehouse,id,toIndex,crops){
   next.slots.forEach((s,i)=>{s.priority=i;});return normalizeWarehouse(next,crops);
 }
 export function iconPath(manifest,cropId,quality,itemType='seed'){
-  const entry=manifest.entries.find(e=>e.cropId===cropId&&e.quality===quality&&e.itemType===itemType);
+  const exact=manifest.entries.find(e=>e.cropId===cropId&&e.quality===quality&&e.itemType===itemType);
+  const base=itemType==='seed'?manifest.seedBases?.find(e=>e.cropId===cropId&&(e.quality==='Q0'?quality==='Q0':/^Q[1-5]$/.test(quality))):null;
+  const entry=exact?.status==='registered'?exact:base;
   if(!entry||entry.status!=='registered'||!entry.filename||!/^[^/\\]+\.png$/i.test(entry.filename))return null;
   return `assets/icons/${encodeURIComponent(entry.filename)}`;
 }

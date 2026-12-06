@@ -77,8 +77,10 @@ test('大量入力と精度上限',()=>{
  assert.throws(()=>run([slot(1e9,'suimitsuka','Q1')],{plots:1}),/精度/);
 });
 
-test('画像登録構造は全作物・種・品質を網羅しゲーム画像なし',()=>{
+test('画像登録構造は全品質の互換枠を維持し表示画像は未登録',()=>{
  const manifest=JSON.parse(readFileSync(new URL('../docs/data/icon-manifest.json',import.meta.url)));
  assert.equal(manifest.entries.length,104);
- for(const e of manifest.entries){assert.equal(e.dbId,null);assert.equal(e.filename,null);assert.equal(e.status,'unregistered');assert.ok(crops.some(c=>c.id===e.cropId));}
+ assert.equal(manifest.seedBases.length,0);
+ for(const e of manifest.entries){assert.ok(crops.some(c=>c.id===e.cropId));if(e.status==='registered'){assert.equal(e.itemType,'seed');assert.ok(['Q0','Q1'].includes(e.quality));assert.match(e.filename,/\.png$/);assert.equal(typeof e.dbId,'string');}else{assert.ok(e.dbId===null||typeof e.dbId==='string');assert.equal(e.filename,null);}}
+ assert.equal(manifest.entries.filter(e=>e.status==='registered').length,0);
 });

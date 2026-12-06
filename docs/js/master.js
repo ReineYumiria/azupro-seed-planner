@@ -28,5 +28,14 @@ export function validateIconManifest(manifest, crops) {
     if (e.filename !== null && !/^[^/\\]+\.png$/i.test(e.filename)) throw new TypeError('画像名はPNGのファイル名のみです');
   }
   if (seen.size !== expected.size) throw new TypeError('画像登録枠が不足しています');
+  if (manifest.seedBases !== undefined) {
+    if (!Array.isArray(manifest.seedBases)) throw new TypeError('共通種画像の形式が不正です');
+    const bases=new Set();
+    for (const e of manifest.seedBases) {
+      const crop=crops.find(c=>c.id===e?.cropId);
+      if (!crop || bases.has(e.cropId) || e.itemType!=='seed' || e.quality!==(crop.hasQuality?'Q1':'Q0') || e.status!=='registered' || !/^[^/\\]+\.png$/i.test(e.filename??'') || (e.dbId!==null && (typeof e.dbId!=='string'||!e.dbId.trim())) || typeof e.officialName!=='string'||!e.officialName.trim() || e.displayContainsQuality!==false || e.displayContainsQuantity!==false) throw new TypeError('共通種画像の対応が不正です');
+      bases.add(e.cropId);
+    }
+  }
   return manifest;
 }

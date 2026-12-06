@@ -54,8 +54,8 @@
       "cropId": "gold-wheat",
       "itemType": "seed",
       "quality": "Q1",
-      "dbId": null,
-      "officialName": null,
+      "dbId": "304700",
+      "officialName": "普通の金麦の種",
       "filename": null,
       "status": "unregistered"
     },
@@ -108,8 +108,8 @@
       "cropId": "moon-flax",
       "itemType": "seed",
       "quality": "Q0",
-      "dbId": null,
-      "officialName": null,
+      "dbId": "305400",
+      "officialName": "月光麻の種",
       "filename": null,
       "status": "unregistered"
     },
@@ -162,8 +162,8 @@
       "cropId": "full-corn",
       "itemType": "seed",
       "quality": "Q1",
-      "dbId": null,
-      "officialName": null,
+      "dbId": "304800",
+      "officialName": "普通のまんぷくコーンの種",
       "filename": null,
       "status": "unregistered"
     },
@@ -216,8 +216,8 @@
       "cropId": "spider-cotton",
       "itemType": "seed",
       "quality": "Q0",
-      "dbId": null,
-      "officialName": null,
+      "dbId": "306000",
+      "officialName": "クモノワタの種",
       "filename": null,
       "status": "unregistered"
     },
@@ -270,8 +270,8 @@
       "cropId": "red-radish",
       "itemType": "seed",
       "quality": "Q1",
-      "dbId": null,
-      "officialName": null,
+      "dbId": "304900",
+      "officialName": "普通の紅あまダイコンの種",
       "filename": null,
       "status": "unregistered"
     },
@@ -360,8 +360,8 @@
       "cropId": "new-moon-potato",
       "itemType": "seed",
       "quality": "Q1",
-      "dbId": null,
-      "officialName": null,
+      "dbId": "305000",
+      "officialName": "普通のシンゲツイモの種",
       "filename": null,
       "status": "unregistered"
     },
@@ -450,8 +450,8 @@
       "cropId": "sweet-cabbage",
       "itemType": "seed",
       "quality": "Q1",
-      "dbId": null,
-      "officialName": null,
+      "dbId": "305200",
+      "officialName": "普通のあまキャベツの種",
       "filename": null,
       "status": "unregistered"
     },
@@ -540,8 +540,8 @@
       "cropId": "retchilf",
       "itemType": "seed",
       "quality": "Q1",
-      "dbId": null,
-      "officialName": null,
+      "dbId": "303800",
+      "officialName": "普通のレッチルフの種",
       "filename": null,
       "status": "unregistered"
     },
@@ -575,51 +575,6 @@
     {
       "cropId": "retchilf",
       "itemType": "seed",
-      "quality": "Q5",
-      "dbId": null,
-      "officialName": null,
-      "filename": null,
-      "status": "unregistered"
-    },
-    {
-      "cropId": "pepe",
-      "itemType": "crop",
-      "quality": "Q1",
-      "dbId": null,
-      "officialName": null,
-      "filename": null,
-      "status": "unregistered"
-    },
-    {
-      "cropId": "pepe",
-      "itemType": "crop",
-      "quality": "Q2",
-      "dbId": null,
-      "officialName": null,
-      "filename": null,
-      "status": "unregistered"
-    },
-    {
-      "cropId": "pepe",
-      "itemType": "crop",
-      "quality": "Q3",
-      "dbId": null,
-      "officialName": null,
-      "filename": null,
-      "status": "unregistered"
-    },
-    {
-      "cropId": "pepe",
-      "itemType": "crop",
-      "quality": "Q4",
-      "dbId": null,
-      "officialName": null,
-      "filename": null,
-      "status": "unregistered"
-    },
-    {
-      "cropId": "pepe",
-      "itemType": "crop",
       "quality": "Q5",
       "dbId": null,
       "officialName": null,
@@ -628,10 +583,55 @@
     },
     {
       "cropId": "pepe",
-      "itemType": "seed",
+      "itemType": "crop",
       "quality": "Q1",
       "dbId": null,
       "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "pepe",
+      "itemType": "crop",
+      "quality": "Q2",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "pepe",
+      "itemType": "crop",
+      "quality": "Q3",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "pepe",
+      "itemType": "crop",
+      "quality": "Q4",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "pepe",
+      "itemType": "crop",
+      "quality": "Q5",
+      "dbId": null,
+      "officialName": null,
+      "filename": null,
+      "status": "unregistered"
+    },
+    {
+      "cropId": "pepe",
+      "itemType": "seed",
+      "quality": "Q1",
+      "dbId": "305500",
+      "officialName": "普通のペペの種",
       "filename": null,
       "status": "unregistered"
     },
@@ -720,8 +720,8 @@
       "cropId": "moist-tomato",
       "itemType": "seed",
       "quality": "Q1",
-      "dbId": null,
-      "officialName": null,
+      "dbId": "305100",
+      "officialName": "普通の潤いトマトの種",
       "filename": null,
       "status": "unregistered"
     },
@@ -810,8 +810,8 @@
       "cropId": "suimitsuka",
       "itemType": "seed",
       "quality": "Q1",
-      "dbId": null,
-      "officialName": null,
+      "dbId": "303900",
+      "officialName": "普通のスイミツカの種",
       "filename": null,
       "status": "unregistered"
     },
@@ -900,8 +900,8 @@
       "cropId": "gold-pumpkin",
       "itemType": "seed",
       "quality": "Q1",
-      "dbId": null,
-      "officialName": null,
+      "dbId": "305300",
+      "officialName": "普通のキンサカボチャの種",
       "filename": null,
       "status": "unregistered"
     },
@@ -941,5 +941,6 @@
       "filename": null,
       "status": "unregistered"
     }
-  ]
+  ],
+  "seedBases": []
 }

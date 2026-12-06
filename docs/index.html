@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Azupro Seed Planner｜アズプロ農園作付計画ツール</title>
 <link rel="icon" href="assets/seed.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/style.css">
@@ -12,7 +12,7 @@
 </head>
 <body>
 <a class="skip-link" href="#warehouse">種倉庫へ移動</a>
-<header class="site-header"><a class="brand" href="index.html"><img src="assets/seed.svg" width="42" height="42" alt=""><span>Azupro <strong>Seed Planner</strong><small>アズプロ農園作付計画ツール</small></span></a><nav aria-label="メイン"><span class="phase-tag">No.002 · v1.0.0</span><a href="guide.html">使い方 <span aria-hidden="true">↗</span></a></nav></header>
+<header class="site-header"><a class="brand" href="index.html"><img src="assets/seed.svg" width="42" height="42" alt=""><span>Azupro <strong>Seed Planner</strong><small>アズプロ農園作付計画ツール</small></span></a><nav aria-label="メイン"><span class="phase-tag">No.002 · v1.1.0</span><a href="guide.html">使い方 <span aria-hidden="true">↗</span></a></nav></header>
 <main>
 <div class="intro"><div><p class="eyebrow">A LITTLE PLANNING, A GREENER FARM.</p><h1><span>次のお出かけまで、</span><wbr><span>畑を動かそう。</span></h1><p>種倉庫を入れるだけ。全区画がいつまで動くか、すぐにわかります。</p></div><span class="local-badge"><span aria-hidden="true">●</span> すべて端末内で計算</span></div>
 <div id="app-message" class="notice" role="alert" hidden></div>
@@ -41,6 +41,14 @@
 <section class="panel warehouse-panel" id="warehouse" aria-labelledby="warehouse-heading">
 <div class="section-heading"><div><span class="step">02</span><h2 id="warehouse-heading">種倉庫</h2><span class="count-badge" id="warehouse-count">0 / 12 枠</span></div><div class="warehouse-header-actions"><span id="free-slots" class="muted">空き 12 枠</span><button id="clear-warehouse" type="button" disabled>全削除</button></div></div>
 <div class="warehouse-toolbar"><p>種を追加して、作付計画を始めましょう。</p><label class="switch"><input id="high-quality" type="checkbox"><span class="switch-track" aria-hidden="true"></span>高品質を優先</label></div>
+<p id="icon-status" class="field-help" hidden></p>
+<details id="image-import" class="image-import"><summary>スクリーンショットから取り込む</summary>
+<div id="import-drop" class="import-drop"><label>種倉庫の画像を選択<input id="import-file" type="file" accept="image/png,image/jpeg,image/webp,image/bmp"></label><p class="field-help">ここへドロップ、またはCtrl+Vで画像を貼り付け。画像は端末内だけで処理します。</p></div>
+<p id="import-status" role="status" aria-live="polite">認識結果を確認・修正してから、倉庫全体を置き換えます。</p><button id="import-cancel" type="button" hidden>取り込みをキャンセル</button>
+<div id="import-review" hidden><p id="import-summary" aria-live="polite"></p><p class="field-help">高品質優先は画像から変更しません。保留項目は候補を参考に修正してください。</p><div id="import-rows" class="import-rows"></div><p id="import-errors" class="error" role="status"></p>
+<label id="import-duplicates" class="import-used" hidden><input id="import-duplicate-ack" type="checkbox">同じ作物・品質が複数枠にあります。合計して合流する内容を確認しました</label>
+<button id="import-apply" type="button" class="primary" disabled>確認した内容で倉庫を置き換える</button></div>
+<button id="import-undo" type="button" hidden>直前の取り込み前へ戻す</button><p class="field-help">戻す操作は、このページを開いている間だけ利用できます。画像は保存しません。</p></details>
 <form id="add-form" class="add-form" novalidate>
 <label class="add-crop-label">作物<select id="add-crop" required></select></label>
 <label>品質<select id="add-quality" required></select></label>
@@ -70,5 +78,5 @@
 </aside>
 </div>
 </main>
-<footer class="site-footer"><span>Yumiria Family <span aria-hidden="true">／</span> Reine Mitsuki Yumiria</span><span>v1.0.0 · 非公式ファンメイドツール · 無料 · ゲーム画像未同梱</span></footer>
+<footer class="site-footer"><span>Yumiria Family <span aria-hidden="true">／</span> Reine Mitsuki Yumiria</span><span>v1.1.0 · 非公式・非営利ファンメイドツール · 無料 · ゲーム画像はMIT対象外</span></footer>
 </body></html>

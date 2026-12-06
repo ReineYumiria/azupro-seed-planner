@@ -3,14 +3,24 @@ import {loadPlotCounts,savePlotCounts,totalPlots} from './farm-plots.js';
 import {simulate} from './simulator.js';
 import {formatDuration} from './calculator.js';
 import {WAREHOUSE_CAPACITY,LIMITS,TIME_SCALE} from './limits.js';
-import {addSeeds,removeSeeds,orderSlots} from './seed-warehouse.js';
+import {addSeeds,removeSeeds,orderSlots,normalizeWarehouse} from './seed-warehouse.js';
 import {loadWarehouse,saveWarehouse} from './storage.js';
 import {validateCrops,validateIconManifest,qualitiesFor} from './master.js';
-import {readFarmSettings,readPlotInputs,cropsInBagOrder,parseGrowthPercent,stepGrowthPercent,startupSummary,editSlot,moveSlot,iconPath} from './ui-model.js';
+import {readFarmSettings,readPlotInputs,cropsInBagOrder,parseGrowthPercent,stepGrowthPercent,startupSummary,editSlot,moveSlot} from './ui-model.js';
 const $=id=>document.getElementById(id);
 const numberFormat=new Intl.NumberFormat('ja-JP');
 const qualityNames={Q0:'品質なし',Q1:'☆1 普通',Q2:'☆2 上質',Q3:'☆3 極上',Q4:'☆4 逸品',Q5:'☆5 至高'};
 let crops=[],displayCrops=[],manifest,warehouse={slots:[]},lastResult=null,settings=null,draggedId=null,saveBlocked=false,plotSaveBlocked=false,preferencesSaveBlocked=false;
+let importUndo=null;
+function replaceImported(next){
+ if(saveBlocked)throw new Error('以前の保存データを保護しているため、画像による置換は実行できません');
+ const clean=normalizeWarehouse(next,crops),before=normalizeWarehouse(warehouse,crops);
+ try{saveWarehouse(window.localStorage,clean,crops);}catch{throw new Error('保存できなかったため置き換えませんでした');}
+ warehouse=clean;importUndo=before;renderWarehouse();recalculate();$('save-status').textContent='取り込んだ種倉庫を保存しました。';$('save-status').classList.remove('error');
+}
+function undoImported(){
+ if(!importUndo)return;const target=importUndo;replaceImported(target);importUndo=null;
+}
 const cropFor=id=>crops.find(c=>c.id===id);
 function message(text){$('app-message').textContent=text;$('app-message').hidden=!text;}
 function option(value,label){const el=document.createElement('option');el.value=value;el.textContent=label;return el;}
@@ -106,8 +116,7 @@ function renderChart(result,plots){
 }
 function icon(cropId,quality){
  const wrapper=document.createElement('span');wrapper.className='seed-icon';wrapper.setAttribute('aria-hidden','true');
- const crop=cropFor(cropId);wrapper.textContent=crop.name.slice(0,1);const path=iconPath(manifest,cropId,quality);
- if(path){const image=document.createElement('img');image.alt='';image.src=path;image.addEventListener('error',()=>wrapper.replaceChildren(document.createTextNode(crop.name.slice(0,1))),{once:true});wrapper.replaceChildren(image);}
+ const crop=cropFor(cropId);wrapper.textContent=crop.name.slice(0,1);
  return wrapper;
 }
 function button(label,action,title){const b=document.createElement('button');b.type='button';b.textContent=label;b.dataset.action=action;b.title=title;b.setAttribute('aria-label',title);return b;}
@@ -172,8 +181,10 @@ function bind(){
 }
 async function start(){
  try{
-  const data=await Promise.all(['data/crops.json','data/icon-manifest.json'].map(async path=>{const response=await fetch(path);if(!response.ok)throw new Error('作物データを読み込めませんでした');return response.json();}));
-  crops=validateCrops(data[0]);displayCrops=cropsInBagOrder(crops);manifest=validateIconManifest(data[1],crops);
+  const response=await fetch('data/crops.json');if(!response.ok)throw new Error('作物データを読み込めませんでした');
+  crops=validateCrops(await response.json());displayCrops=cropsInBagOrder(crops);
+  try{const r=await fetch('data/icon-manifest.json');if(!r.ok)throw new Error();manifest=validateIconManifest(await r.json(),crops);}
+  catch{manifest={entries:[]};$('icon-status').hidden=false;$('icon-status').textContent='画像データを読み込めませんでした。名称表示で手動入力・計算を利用できます。';}
   try{warehouse=loadWarehouse(window.localStorage,crops);}catch{saveBlocked=true;$('save-status').textContent='保存データを読み込めませんでした。以前の保存値は保護し、この画面の操作では上書きしません。';$('save-status').classList.add('error');}
   try{const counts=loadPlotCounts(window.localStorage);$('normal-plots').value=String(counts.normalPlots);$('fertile-plots').value=String(counts.fertilePlots);}
   catch{plotSaveBlocked=true;$('farm-save-status').textContent='区画の保存データを読み込めませんでした。以前の保存値を保護し、区画設定はこの画面内だけで変更します。';$('farm-save-status').classList.add('error');}
@@ -181,6 +192,7 @@ async function start(){
   catch{preferencesSaveBlocked=true;const status=$('preferences-save-status');status.textContent='農園設定の保存データを読み込めませんでした。元の保存値を保護し、この画面内だけで設定を変更します。';status.hidden=false;status.classList.add('error');}
   $('normal-plots').max=String(LIMITS.plots);$('fertile-plots').max=String(LIMITS.plots);$('growth').max=String(LIMITS.growthBasisPoints/100);$('target-hours').max=String(Math.floor(LIMITS.targetSeconds/3600));$('add-quantity').max=String(LIMITS.quantity);
   cropOptions($('add-crop'));fillQuality($('add-quality'),$('add-crop').value);bind();renderWarehouse();recalculate();document.body.dataset.ready='true';
+  import('./image-import.js').then(({initImageImport})=>initImageImport({root:$('image-import'),crops:displayCrops,getWarehouse:()=>warehouse,applyWarehouse:replaceImported,undoImport:undoImported,hasUndo:()=>importUndo!==null})).catch(()=>{$('import-status').textContent='画像取り込みを準備できませんでした。手動入力を利用できます。';});
  }catch(error){message(`起動できませんでした。${error.message} ローカルではHTTPサーバー経由で開いてください。`);$('results').setAttribute('aria-busy','false');}
 }
 start();
