@@ -16,3 +16,13 @@ Release: https://github.com/ReineYumiria/azupro-seed-planner/releases/tag/v1.0.0
 
 監査: python tests/audit_publication.py --history。新規公開cloneでは--all-objectsも実行。PUBLIC-FILES.jsonは配布対象ファイルの許可リスト。ゲーム画像・生研究・DB・認証情報・テスト出力・テストランタイム・私的バックアップは非同梱。
 最終結果はQA-REPORT.mdとGitHub Releaseノートへ記録する。本番確認前にリリース済みとは扱わない。
+
+
+# v1.2.0 正式公開手順
+2026-12-12、オーナーがPhase 7.1～7.3-Aの実装・UIと実機確認を承認し、Phase 7.4の正式公開工程を明示承認。既存v1.0.0・v1.1.0のタグ/Release/公開履歴を保全し、履歴改変・force pushを行わない。
+
+正式版表記・資料とPUBLIC-CANDIDATES-v1.2.jsonを確定し、全差分・資産23枚の同一性・機微情報・到達可能履歴を監査する。適切な単位でcommitし、最終commitのNode/4ブラウザ回帰・通信/配置を検証。mainへfast-forward統合してorigin/mainへpushする。Pagesの公開commitと配信内容を確認し、本番4ブラウザを検証してから注釈付きv1.2.0タグを作成・push、GitHub Releaseを作成する。HEAD/origin/main/タグ/Pagesを照合し、clean状態を確認する。
+
+重大な問題があれば公開を停止する。本番の重大問題はタグ・Release作成前に停止し復旧方針を報告する。正式公開のオーナー承認は権利者の許諾や法的確定を意味しない。認識専用23枚と既存権利記録を維持する。Ⅱは未検証の暫定乗算モデル（実効9.75%短縮）であり、将来研究で変更され得る。画像認識精度の改善を今回の変更として記載しない。
+
+監査: `python tests/audit_candidate.py`、`python tests/audit_publication.py --history`。現行の公開対象はPUBLIC-CANDIDATES-v1.2.jsonを優先し、以前のマニフェストは各版の履歴記録として維持する。対象外のローカル到達不能Gitオブジェクトと、pushされる到達可能履歴を区別する。

@@ -1,8 +1,9 @@
-"""Audit a LOCAL v1.1 candidate. This does not approve publication."""
+"""Audit the current public candidate. This does not approve publication."""
 from pathlib import Path
 import subprocess,json,hashlib,re
 root=Path(__file__).resolve().parents[1]
-manifest=json.loads((root/'PUBLIC-CANDIDATES-v1.1.json').read_text(encoding='utf-8'))
+manifest_path=root/('PUBLIC-CANDIDATES-v1.2.json' if (root/'PUBLIC-CANDIDATES-v1.2.json').exists() else 'PUBLIC-CANDIDATES-v1.1.json')
+manifest=json.loads(manifest_path.read_text(encoding='utf-8'))
 files=set(subprocess.check_output(['git','ls-files','--cached','--others','--exclude-standard','-z'],cwd=root).decode().split('\0'))-{''}
 issues=[]
 recognition=json.loads((root/'docs/data/recognition-manifest.json').read_text(encoding='utf-8'))

@@ -14,7 +14,8 @@ patterns={
 }
 allowed_svg={'docs/assets/seed.svg'}
 issues=[];seen=set();checked=0
-candidate=pathlib.Path('PUBLIC-CANDIDATES-v1.1.json')
+candidate=pathlib.Path('PUBLIC-CANDIDATES-v1.2.json')
+if not candidate.exists():candidate=pathlib.Path('PUBLIC-CANDIDATES-v1.1.json')
 allowlist_file=candidate if candidate.exists() else pathlib.Path('PUBLIC-FILES.json')
 approved_images=json.loads(candidate.read_text(encoding='utf-8')).get('thirdPartyAssets',{}) if candidate.exists() else {}
 allowed=set(json.loads(allowlist_file.read_text(encoding='utf-8'))['files']) if allowlist_file.exists() else None
