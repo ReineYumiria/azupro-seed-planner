@@ -8,6 +8,21 @@ export const LIMITS = Object.freeze({
   storageCharacters: 100_000, targetSeconds: Number.MAX_SAFE_INTEGER / TIME_SCALE,
 });
 export const TALENTS = Object.freeze({ none: 0, I: 0.03, II: 0.05, III: 0.10 });
+// ⅡはⅠ取得込みの暫定累積係数。将来の研究確定時も保存する段階IDは維持する。
+export const KNOWLEDGE_STAGES = Object.freeze([
+  Object.freeze({label:'未取得（0%）',basisPoints:10000,provisional:false}),
+  Object.freeze({label:'農具の改良Ⅰ（5%）',basisPoints:9500,provisional:false}),
+  Object.freeze({label:'農具の改良Ⅱ（仮）',basisPoints:9025,provisional:true}),
+]);
+export function normalizeKnowledgeStage(value) {
+  return integer(value,0,KNOWLEDGE_STAGES.length-1,'心得の取得段階')+0;
+}
+export function readKnowledgeStage(raw) {
+  // 未指定の旧呼び出しだけを補完。nullや空文字を0に変換しない。
+  if(raw===undefined)return 0;
+  if(typeof raw!=='string'||!KNOWLEDGE_STAGES.some((_,i)=>String(i)===raw))throw new RangeError('心得の取得段階が不正です');
+  return normalizeKnowledgeStage(Number(raw));
+}
 export function integer(value, min, max, label = '入力') {
   if (!Number.isSafeInteger(value) || value < min || value > max) throw new RangeError(`${label}は${min}〜${max}の整数です`);
   return value;

@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {simulate} from '../docs/js/simulator.js';
 import {calculateMaturity, calculateMaturityTicks} from '../docs/js/calculator.js';
+import {readFarmSettings} from '../docs/js/ui-model.js';
+import {normalizePreferences,readPreferenceInputs,loadPreferences,savePreferences,PREFERENCES_STORAGE_KEY,DEFAULT_PREFERENCES} from '../docs/js/preferences.js';
 import {normalizeWarehouse, validateWarehouse, addSeeds, removeSeeds, orderSlots} from '../docs/js/seed-warehouse.js';
 import {saveWarehouse, loadWarehouse, STORAGE_KEY} from '../docs/js/storage.js';
 import {LIMITS, WAREHOUSE_CAPACITY, TIME_SCALE, toTimeTicks} from '../docs/js/limits.js';
@@ -154,4 +156,79 @@ test('疎配列は保存前に拒否し既存保存を保護する',()=>{
 test('順位の負ゼロも正規化して保存往復一致',()=>{
  const storage=memoryStorage(),w={slots:[{...all[0],priority:-0}]};saveWarehouse(storage,w,crops);
  assert.deepEqual(loadWarehouse(storage,crops),normalizeWarehouse(w,crops));assert.equal(Object.is(loadWarehouse(storage,crops).slots[0].priority,-0),false);
+});
+// v1.2 心得。Ⅱは暫定乗算モデルの整合性試験であり実ゲーム検証ではない。
+const handbookRaw={normalPlots:'4',fertilePlots:'0',sowing:'III',watering:'III',growthPercent:'10',hours:'2',minutes:'0'};
+const handbookPrefs={sowing:'III',watering:'II',growthPercent:8.25,hours:4,minutes:30,highQuality:true};
+const handbookStore=(raw=null)=>{const map=new Map(raw===null?[]:[[PREFERENCES_STORAGE_KEY,raw]]);return {map,getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v)};};
+const researchBases=[900,1800,2700,3600,7200,14400];
+for(const [stage,growth,expected] of [[1,.10,[623.295,1246.590,1869.885,2493.180,4986.360,9972.720]],[2,.12,[578.9718,1157.9436,1736.9154,2315.8872,4631.7744,9263.5488]]]){
+ for(const [i,base] of researchBases.entries())test(`心得${stage===2?'Ⅱ 暫定乗算モデル':'Ⅰ R03'} 基本${base}秒`,()=>{
+  assert.equal(calculateMaturity(base,{sowing:.1,watering:.1,growth,knowledgeStage:stage}),expected[i]);
+  assert.equal(calculateMaturityTicks(base,{sowing:.1,watering:.1,growth,knowledgeStage:stage}),Math.round(expected[i]*TIME_SCALE));
+ });
+ test(`心得${stage} 合計短縮率・段階のUI変換`,()=>{
+  const s=readFarmSettings({...handbookRaw,growthPercent:String(growth*100),knowledgeStage:String(stage)});
+  assert.equal(s.modifiers.knowledgeStage,stage);assert.equal(s.reductionPercent,stage===1?30.745:35.6698);
+ });
+}
+test('心得未取得: v1.1整数比と全才能組合せ・職種境界で厳密一致',()=>{
+ for(const sowing of [0,.03,.05,.1])for(const watering of [0,.03,.05,.1])for(const gp of [0,1,2,731,825,999,1000,1200,9899,9900])for(const base of [1,7,899,900,1800,31536000]){
+  const n=BigInt(base)*BigInt(100-Math.round(sowing*100))*BigInt(100-Math.round(watering*100))*BigInt(10000-gp),old=Number((n+50n)/100n),modifiers={sowing,watering,growth:gp/10000};
+  assert.equal(calculateMaturityTicks(base,modifiers),old);assert.equal(calculateMaturityTicks(base,{...modifiers,knowledgeStage:0}),old);
+ }
+});
+test('心得Ⅱ 暫定乗算モデル: 累積0.9025、加算とⅠ二重適用を除外',()=>{
+ assert.equal(calculateMaturity(900,{knowledgeStage:2}),812.25);assert.notEqual(calculateMaturity(900,{knowledgeStage:2}),810);assert.notEqual(calculateMaturity(900,{knowledgeStage:2}),771.6375);
+ assert.equal(calculateMaturity(900,{knowledgeStage:1}),855);
+});
+test('心得Ⅱ 暫定乗算モデル: 中間丸めをせず最終1µsだけ丸める',()=>{
+ assert.equal(calculateMaturityTicks(1,{sowing:.03,watering:.03,growth:.0002,knowledgeStage:2}),848992);
+ assert.equal(Math.round(calculateMaturityTicks(1,{sowing:.03,watering:.03,growth:.0002})*.9025),848993);
+ for(const [growth,expected] of [[.0001,902410],[.0002,902320],[.0003,902229]])assert.equal(calculateMaturityTicks(1,{growth,knowledgeStage:2}),expected);
+});
+for(const stage of [0,1,2]){
+ test(`心得${stage}: 保存復元・係数非保存・既存項目維持`,()=>{
+  const store=handbookStore(),value={...handbookPrefs,knowledgeStage:stage};store.setItem(STORAGE_KEY,'warehouse');store.setItem('azupro-seed-planner:farm:v1','farm');
+  savePreferences(store,{...value,knowledgeCoefficient:.5});assert.deepEqual(loadPreferences(store),value);assert.deepEqual(JSON.parse(store.getItem(PREFERENCES_STORAGE_KEY)),{version:1,...value});assert.equal(store.getItem(STORAGE_KEY),'warehouse');assert.equal(store.getItem('azupro-seed-planner:farm:v1'),'farm');
+  assert.deepEqual(readPreferenceInputs({...handbookRaw,growthPercent:'8.25',hours:'4',minutes:'30',watering:'II',highQuality:true,knowledgeStage:String(stage)}),value);
+ });
+ for(const delta of [-1,0,1])test(`心得${stage}: 目標境界${delta}µs・達成と稼働数`,()=>{
+  const duration=calculateMaturityTicks(900,{knowledgeStage:stage}),target=(duration+delta)/TIME_SCALE;
+  const r=run([make('gold-wheat','Q1',4)],{plots:4,modifiers:{knowledgeStage:stage},targetSeconds:target});
+  assert.equal(r.target.activePlots,delta<0?4:0);assert.equal(r.target.meetsFullDuration,delta<=0);assert.equal(r.target.marginSeconds,-delta/TIME_SCALE+0);assert.equal(r.target.status,delta<=0?'full':'all-stopped');
+ });
+ test(`心得${stage}: 全推定指標・混在タイムラインの独立逐次照合`,()=>{
+  const slots=[make('gold-wheat','Q1',7,2),make('red-radish','Q5',5,1),make('moon-flax','Q0',4,0)],before=structuredClone(slots);
+  // 製品calculateMaturityTicksを使わず、仕様上の整数係数から期待時間を作る。
+  const duration=c=>Number((BigInt(c.baseSeconds)*97n*95n*9269n*[10000n,9500n,9025n][stage]+500000n)/1000000n);
+  for(const highQuality of [false,true])for(const plots of [1,3,6,20]){
+   const ends=Array(plots).fill(0);let exhaustion=0;
+   const ordered=[...slots].sort((a,b)=>(highQuality?Number(b.quality.slice(1))-Number(a.quality.slice(1)):0)||a.priority-b.priority);
+   for(const slot of ordered)for(let i=0;i<slot.quantity;i++){const t=Math.min(...ends),p=ends.indexOf(t);exhaustion=t;ends[p]+=duration(crops.find(c=>c.id===slot.cropId));}
+   const targetTicks=1000000000,r=run(slots,{plots,highQuality,modifiers:{sowing:.03,watering:.05,growth:.0731,knowledgeStage:stage},targetSeconds:targetTicks/TIME_SCALE});
+   assert.deepEqual(r.finalMaturitySeconds,ends.map(t=>t/TIME_SCALE));assert.equal(r.exhaustionSeconds,exhaustion/TIME_SCALE);assert.equal(r.totalPlotSeconds,ends.reduce((a,b)=>a+b,0)/TIME_SCALE);assert.equal(r.averageSeconds,r.totalPlotSeconds/plots);assert.equal(r.fullOperationSeconds,Math.min(...ends)/TIME_SCALE);assert.equal(r.completionSeconds,Math.max(...ends)/TIME_SCALE);
+   assert.equal(r.target.activePlots,ends.filter(t=>t>targetTicks).length);assert.equal(r.target.meetsFullDuration,Math.min(...ends)>=targetTicks);assert.equal(r.target.marginSeconds,(Math.min(...ends)-targetTicks)/TIME_SCALE);
+   assert.deepEqual(r.timeline,[{seconds:0,activePlots:ends.filter(t=>t>0).length},...[...new Set(ends.filter(t=>t>0))].sort((a,b)=>a-b).map(t=>({seconds:t/TIME_SCALE,activePlots:ends.filter(e=>e>t).length}))]);
+   for(const crop of crops)assert.equal(r.durations[crop.id],duration(crop)/TIME_SCALE);
+  }
+  assert.deepEqual(slots,before);
+ });
+}
+test('旧v1.0/v1.1設定: 心得欠損だけ未取得に補完し読込時は書かない',()=>{
+ const raw=JSON.stringify({version:1,...handbookPrefs}),store=handbookStore(raw);store.setItem=()=>{throw Error('read must not write');};
+ assert.deepEqual(loadPreferences(store),{...handbookPrefs,knowledgeStage:0});assert.equal(store.getItem(PREFERENCES_STORAGE_KEY),raw);
+ assert.deepEqual(loadPreferences(handbookStore()),DEFAULT_PREFERENCES);
+});
+for(const bad of [null,'','2','02',true,false,-1,3,.5,NaN,Infinity,undefined])test(`心得不正値 ${String(bad)} (${typeof bad})は原本を保護`,()=>{
+ assert.throws(()=>normalizePreferences({...handbookPrefs,knowledgeStage:bad}));
+ if(bad!==undefined){assert.throws(()=>calculateMaturity(900,{knowledgeStage:bad}));const raw=JSON.stringify({version:1,...handbookPrefs,knowledgeStage:bad}),store=handbookStore(raw);assert.throws(()=>loadPreferences(store));assert.equal(store.getItem(PREFERENCES_STORAGE_KEY),raw);}
+});
+for(const bad of [null,'','02',' 2','2.0','3','-1',2,true])test(`心得UI不正値 ${String(bad)}を拒否`,()=>assert.throws(()=>readFarmSettings({...handbookRaw,knowledgeStage:bad})));
+
+test('心得未取得: 全才能×職種0.01%全刻みで旧版の短縮率・2桁表示を維持',()=>{
+ for(const [sowing,s]of [['none',0],['I',.03],['II',.05],['III',.1]])for(const [watering,w]of [['none',0],['I',.03],['II',.05],['III',.1]])for(let p=0;p<=9900;p++){
+  const old=(1-(1-s)*(1-w)*(1-(Number(String(p/100))/100)))*100,r=readFarmSettings({...handbookRaw,sowing,watering,growthPercent:String(p/100),knowledgeStage:'0'});
+  assert.equal(r.reductionPercent,old);assert.equal(r.reductionPercent.toFixed(2),old.toFixed(2));
+ }
 });

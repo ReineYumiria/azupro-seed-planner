@@ -2,7 +2,7 @@ import {loadPreferences,savePreferences,readPreferenceInputs} from './preference
 import {loadPlotCounts,savePlotCounts,totalPlots} from './farm-plots.js';
 import {simulate} from './simulator.js';
 import {formatDuration} from './calculator.js';
-import {WAREHOUSE_CAPACITY,LIMITS,TIME_SCALE} from './limits.js';
+import {WAREHOUSE_CAPACITY,LIMITS,TIME_SCALE,KNOWLEDGE_STAGES} from './limits.js';
 import {addSeeds,removeSeeds,orderSlots,normalizeWarehouse} from './seed-warehouse.js';
 import {loadWarehouse,saveWarehouse} from './storage.js';
 import {validateCrops,validateIconManifest,qualitiesFor} from './master.js';
@@ -33,8 +33,8 @@ function markValidity(input){input.setAttribute('aria-invalid',String(!input.val
 function getSettings(){
  const growth=$('growth');growth.setCustomValidity('');try{parseGrowthPercent(growth.value);}catch(error){growth.setCustomValidity(error.message);}
  updateGrowthButtons();
- const inputs=[...$('farm-settings').querySelectorAll('input')];inputs.forEach(markValidity);
- return readFarmSettings({normalPlots:$('normal-plots').value,fertilePlots:$('fertile-plots').value,sowing:$('sowing').value,watering:$('watering').value,growthPercent:$('growth').value,hours:$('target-hours').value,minutes:$('target-minutes').value});
+ const inputs=[...$('farm-settings').querySelectorAll('input,select')];inputs.forEach(markValidity);
+ return readFarmSettings({normalPlots:$('normal-plots').value,fertilePlots:$('fertile-plots').value,sowing:$('sowing').value,watering:$('watering').value,knowledgeStage:$('knowledge-stage').value,growthPercent:$('growth').value,hours:$('target-hours').value,minutes:$('target-minutes').value});
 }
 function persist(){
  if(saveBlocked)return;
@@ -51,7 +51,7 @@ function persistPlots(counts){
   try{savePlotCounts(window.localStorage,counts);$('farm-save-status').textContent='通常区画数と沃土区画数を保存しました。合計は自動計算します。';$('farm-save-status').classList.remove('error');}
   catch{$('farm-save-status').textContent='区画設定を保存できませんでした。入力はこの画面に保持しています。';$('farm-save-status').classList.add('error');}
 }
-function currentPreferences(){return readPreferenceInputs({sowing:$('sowing').value,watering:$('watering').value,growthPercent:$('growth').value,hours:$('target-hours').value,minutes:$('target-minutes').value,highQuality:$('high-quality').checked});}
+function currentPreferences(){return readPreferenceInputs({sowing:$('sowing').value,watering:$('watering').value,knowledgeStage:$('knowledge-stage').value,growthPercent:$('growth').value,hours:$('target-hours').value,minutes:$('target-minutes').value,highQuality:$('high-quality').checked});}
 function persistPreferences(){
  if(preferencesSaveBlocked)return;
  let input;try{input=currentPreferences();}catch{return;}
@@ -66,6 +66,8 @@ function farmInputChanged(event){
 function durationText(seconds){return formatDuration(seconds);}
 function recalculate(){
  updatePlotSummary();
+ const stage=KNOWLEDGE_STAGES.find((_,i)=>String(i)===$('knowledge-stage').value);
+ $('knowledge-note').hidden=!stage?.provisional;
  try{
   settings=getSettings();
   if($('warehouse-grid').querySelector('[aria-invalid="true"]'))throw new RangeError('種の数量を確認してください。最後に確定した計算結果を表示しています。');
@@ -188,7 +190,8 @@ async function start(){
   try{warehouse=loadWarehouse(window.localStorage,crops);}catch{saveBlocked=true;$('save-status').textContent='保存データを読み込めませんでした。以前の保存値は保護し、この画面の操作では上書きしません。';$('save-status').classList.add('error');}
   try{const counts=loadPlotCounts(window.localStorage);$('normal-plots').value=String(counts.normalPlots);$('fertile-plots').value=String(counts.fertilePlots);}
   catch{plotSaveBlocked=true;$('farm-save-status').textContent='区画の保存データを読み込めませんでした。以前の保存値を保護し、区画設定はこの画面内だけで変更します。';$('farm-save-status').classList.add('error');}
-  try{const saved=loadPreferences(window.localStorage);$('sowing').value=saved.sowing;$('watering').value=saved.watering;$('growth').value=String(saved.growthPercent);$('target-hours').value=String(saved.hours);$('target-minutes').value=String(saved.minutes);$('high-quality').checked=saved.highQuality;}
+  $('knowledge-stage').replaceChildren(...KNOWLEDGE_STAGES.map((entry,i)=>option(String(i),entry.label)));
+  try{const saved=loadPreferences(window.localStorage);$('knowledge-stage').value=String(saved.knowledgeStage);$('sowing').value=saved.sowing;$('watering').value=saved.watering;$('growth').value=String(saved.growthPercent);$('target-hours').value=String(saved.hours);$('target-minutes').value=String(saved.minutes);$('high-quality').checked=saved.highQuality;}
   catch{preferencesSaveBlocked=true;const status=$('preferences-save-status');status.textContent='農園設定の保存データを読み込めませんでした。元の保存値を保護し、この画面内だけで設定を変更します。';status.hidden=false;status.classList.add('error');}
   $('normal-plots').max=String(LIMITS.plots);$('fertile-plots').max=String(LIMITS.plots);$('growth').max=String(LIMITS.growthBasisPoints/100);$('target-hours').max=String(Math.floor(LIMITS.targetSeconds/3600));$('add-quantity').max=String(LIMITS.quantity);
   cropOptions($('add-crop'));fillQuality($('add-quality'),$('add-crop').value);bind();renderWarehouse();recalculate();document.body.dataset.ready='true';

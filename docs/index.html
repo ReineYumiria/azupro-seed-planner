@@ -12,7 +12,7 @@
 </head>
 <body>
 <a class="skip-link" href="#warehouse">種倉庫へ移動</a>
-<header class="site-header"><a class="brand" href="index.html"><img src="assets/seed.svg" width="42" height="42" alt=""><span>Azupro <strong>Seed Planner</strong><small>アズプロ農園作付計画ツール</small></span></a><nav aria-label="メイン"><span class="phase-tag">No.002 · v1.1.0</span><a href="guide.html">使い方 <span aria-hidden="true">↗</span></a></nav></header>
+<header class="site-header"><a class="brand" href="index.html"><img src="assets/seed.svg" width="42" height="42" alt=""><span>Azupro <strong>Seed Planner</strong><small>アズプロ農園作付計画ツール</small></span></a><nav aria-label="メイン"><span class="phase-tag">No.002 · v1.2.0</span><a href="guide.html">使い方 <span aria-hidden="true">↗</span></a></nav></header>
 <main>
 <div class="intro"><div><p class="eyebrow">A LITTLE PLANNING, A GREENER FARM.</p><h1><span>次のお出かけまで、</span><wbr><span>畑を動かそう。</span></h1><p>種倉庫を入れるだけ。全区画がいつまで動くか、すぐにわかります。</p></div><span class="local-badge"><span aria-hidden="true">●</span> すべて端末内で計算</span></div>
 <div id="app-message" class="notice" role="alert" hidden></div>
@@ -28,9 +28,10 @@
 <label>畑仕事パイオニア<select id="sowing"><option value="none">なし</option><option value="I">I · 3%</option><option value="II">II · 5%</option><option value="III">III · 10%</option></select></label>
 <label>水やりパイオニア<select id="watering"><option value="none">なし</option><option value="I">I · 3%</option><option value="II">II · 5%</option><option value="III">III · 10%</option></select></label>
 <div class="growth-field"><label for="growth">水やり職種補正率</label><div class="percent-control"><div class="input-unit"><input id="growth" type="number" min="0" max="99" step="any" value="0" required aria-describedby="growth-help"><span>%</span></div><div class="percent-buttons"><button id="growth-up" type="button" aria-label="職種補正率を1ポイント上げる" title="1パーセントポイント増やす">▲</button><button id="growth-down" type="button" aria-label="職種補正率を1ポイント下げる" title="1パーセントポイント減らす">▼</button></div></div></div>
-<div class="reduction-field"><span class="field-label">成熟時間短縮率</span><output id="reduction">0.00<span>%</span></output><small>3つの補正から自動計算</small></div>
-<fieldset class="target-field"><legend>目標放置時間</legend><div class="time-inputs"><label><input id="target-hours" aria-label="目標放置時間（時間）" type="number" min="0" step="1" value="2" required><span>時間</span></label><label><input id="target-minutes" aria-label="目標放置時間（分）" type="number" min="0" max="59" step="1" value="0" required><span>分</span></label></div></fieldset>
+<label class="knowledge-field" for="knowledge-stage">心得<select id="knowledge-stage" aria-describedby="knowledge-note" required></select></label>
+<div class="reduction-field"><span class="field-label">成熟時間短縮率</span><output id="reduction">0.00<span>%</span></output><small>補正から自動計算</small></div>
 </div>
+<div class="settings-lower-row"><fieldset class="target-field"><legend>目標放置時間</legend><div class="time-inputs"><label><input id="target-hours" aria-label="目標放置時間（時間）" type="number" min="0" step="1" value="2" required><span>時間</span></label><label><input id="target-minutes" aria-label="目標放置時間（分）" type="number" min="0" max="59" step="1" value="0" required><span>分</span></label></div></fieldset><p id="knowledge-note" class="field-help" aria-live="polite" hidden>農具の改良Ⅱは未検証です。Ⅰ・Ⅱの効果がそれぞれ乗算されると仮定して計算しています。</p></div>
 <p id="farm-save-status" class="save-status" role="status">農園設定と高品質優先設定をこのブラウザーに自動保存します。</p>
 <p id="preferences-save-status" class="save-status" role="status" hidden></p>
 <p class="field-help" id="growth-help">8%は「8」、8.25%は「8.25」と入力。▲▼と矢印キーは1ポイントずつ変更します。</p>
@@ -78,5 +79,5 @@
 </aside>
 </div>
 </main>
-<footer class="site-footer"><span>Yumiria Family <span aria-hidden="true">／</span> Reine Mitsuki Yumiria</span><span>v1.1.0 · 非公式・非営利ファンメイドツール · 無料 · ゲーム画像はMIT対象外</span></footer>
+<footer class="site-footer"><span>Yumiria Family <span aria-hidden="true">／</span> Reine Mitsuki Yumiria</span><span>v1.2.0 · 非公式・非営利ファンメイドツール · 無料 · ゲーム画像はMIT対象外</span></footer>
 </body></html>

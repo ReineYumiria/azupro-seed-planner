@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {LIMITS} from '../docs/js/limits.js';
 import {normalizePreferences,readPreferenceInputs,loadPreferences,savePreferences,PREFERENCES_STORAGE_KEY,DEFAULT_PREFERENCES} from '../docs/js/preferences.js';
-const good={sowing:'III',watering:'II',growthPercent:8.25,hours:4,minutes:30,highQuality:true};
+const good={sowing:'III',watering:'II',growthPercent:8.25,hours:4,minutes:30,highQuality:true,knowledgeStage:0};
 function storage(raw=null){const map=new Map(raw===null?[]:[[PREFERENCES_STORAGE_KEY,raw]]);return {getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v),map};}
 test('全設定の保存復元、導出値と未知項目を保存しない',()=>{const s=storage();savePreferences(s,{...good,reduction:99,plots:999,metadata:'unknown'});assert.deepEqual(loadPreferences(s),good);assert.deepEqual(JSON.parse(s.getItem(PREFERENCES_STORAGE_KEY)),{version:1,...good});});
 for(const growthPercent of [0,8,8.25,99])test(`職種率${growthPercent}%往復`,()=>{const s=storage(),p={...good,growthPercent};savePreferences(s,p);assert.deepEqual(loadPreferences(s),p);});

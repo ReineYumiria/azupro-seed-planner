@@ -1,12 +1,17 @@
-import { TALENTS, LIMITS, integer, growthBasisPoints, TIME_SCALE } from './limits.js';
+import { TALENTS, LIMITS, integer, growthBasisPoints, TIME_SCALE, KNOWLEDGE_STAGES, normalizeKnowledgeStage } from './limits.js';
 export { TALENTS } from './limits.js';
-export function calculateMaturityTicks(baseSeconds, { sowing = 0, watering = 0, growth = 0 } = {}) {
-  integer(baseSeconds, 1, LIMITS.baseSeconds, '基本成熟時間');
+export function calculateMaturityRatio({ sowing = 0, watering = 0, growth = 0, knowledgeStage = 0 } = {}) {
   for (const rate of [sowing, watering]) if (!Object.values(TALENTS).includes(rate)) throw new RangeError('才能短縮率が不正です');
   const growthPoints = growthBasisPoints(growth);
-  // 元の乗算式を整数比で表現し、二進誤差なしで最寄り1µsへ正規化する。
-  const numerator = BigInt(baseSeconds) * BigInt(100 - Math.round(sowing * 100)) * BigInt(100 - Math.round(watering * 100)) * BigInt(10_000 - growthPoints);
-  return Number((numerator + 50n) / 100n);
+  const knowledge=KNOWLEDGE_STAGES[normalizeKnowledgeStage(knowledgeStage)];
+  const numerator=BigInt(100-Math.round(sowing*100))*BigInt(100-Math.round(watering*100))*BigInt(10_000-growthPoints)*BigInt(knowledge.basisPoints);
+  return {numerator,denominator:1_000_000_000_000n};
+}
+export function calculateMaturityTicks(baseSeconds, modifiers = {}) {
+  integer(baseSeconds, 1, LIMITS.baseSeconds, '基本成熟時間');
+  const {numerator,denominator}=calculateMaturityRatio(modifiers);
+  // 全因子を掛けた後に一度だけ最寄り1µsへ正規化（半分切上げ）。
+  return Number((BigInt(baseSeconds)*BigInt(TIME_SCALE)*numerator+denominator/2n)/denominator);
 }
 export function calculateMaturity(baseSeconds, modifiers = {}) {
   return calculateMaturityTicks(baseSeconds, modifiers) / TIME_SCALE;

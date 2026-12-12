@@ -1,6 +1,7 @@
 import {normalizePlotCounts,totalPlots} from './farm-plots.js';
 import {normalizeWarehouse} from './seed-warehouse.js';
-import {LIMITS, TALENTS, TIME_SCALE, integer, growthBasisPoints, toTimeTicks} from './limits.js';
+import {LIMITS, TALENTS, TIME_SCALE, integer, growthBasisPoints, toTimeTicks, readKnowledgeStage} from './limits.js';
+import {calculateMaturityRatio} from './calculator.js';
 export function readPlotInputs({normalPlots,fertilePlots}) {
   const parse=(raw,label)=>{if(typeof raw!=='string'||!raw.trim())throw new RangeError(`${label}を入力してください`);return Number(raw);};
   return normalizePlotCounts({normalPlots:parse(normalPlots,'通常区画数'),fertilePlots:parse(fertilePlots,'沃土区画数')});
@@ -21,8 +22,13 @@ export function readFarmSettings(input) {
   const h=integer(number(hours,'目標の時間'),0,Math.floor(LIMITS.targetSeconds/3600),'目標の時間');
   const m=integer(number(minutes,'目標の分'),0,59,'目標の分');
   const targetSeconds=toTimeTicks(h*3600+m*60)/TIME_SCALE;
-  const modifiers={sowing:TALENTS[sowing],watering:TALENTS[watering],growth};
-  return {...counts,plots:plotCount,modifiers,targetSeconds,reductionPercent:(1-(1-modifiers.sowing)*(1-modifiers.watering)*(1-growth))*100};
+  const modifiers={sowing:TALENTS[sowing],watering:TALENTS[watering],growth,knowledgeStage:readKnowledgeStage(input.knowledgeStage)};
+  const {numerator,denominator}=calculateMaturityRatio(modifiers);
+  // 未取得では旧版の浮動小数点由来の表示丸めも含めて維持する。
+  const reductionPercent=modifiers.knowledgeStage===0
+    ?(1-(1-modifiers.sowing)*(1-modifiers.watering)*(1-growth))*100
+    :Number((denominator-numerator)*100n)/Number(denominator);
+  return {...counts,plots:plotCount,modifiers,targetSeconds,reductionPercent};
 }
 export function editSlot(warehouse,id,patch,crops){
   const next=normalizeWarehouse(warehouse,crops),index=next.slots.findIndex(s=>s.id===id);

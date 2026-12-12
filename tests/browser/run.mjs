@@ -177,6 +177,69 @@ try{
   await check(key('JS例外・外部通信なし'),async()=>{assert.deepEqual(pageErrors,[]);assert.deepEqual(external,[]);});
   await context.close();
  }
+ // 心得の製品経路。Ⅱは暫定乗算モデルの検証であり実ゲーム検証ではない。
+ for(const [layout,viewport]of [['desktop',{width:1440,height:1080}],['mobile',{width:390,height:844}]]){
+  const c=await browser.newContext({viewport,locale:'ja-JP'}),p=await c.newPage(),errors=[],requests=[];
+  p.on('pageerror',e=>errors.push(e.message));p.on('request',r=>requests.push([r.method(),r.url()]));
+  await ready(p);await p.locator('#target-hours').fill('0');await p.locator('#target-minutes').fill('14');await add(p,'gold-wheat','Q1',5);
+  await check(`${layout}: 心得3段階と未検証注記の初期状態`,async()=>{assert.deepEqual(await p.locator('#knowledge-stage option').allTextContents(),['未取得（0%）','農具の改良Ⅰ（5%）','農具の改良Ⅱ（仮）']);assert.equal(await p.locator('#knowledge-stage').inputValue(),'0');assert.equal(await p.locator('#knowledge-note').isHidden(),true);});
+  for(const stage of [0,1,2]){
+   await p.locator('#knowledge-stage').selectOption(String(stage));
+   await check(`${layout}: 心得${stage}${stage===2?' 暫定乗算モデル':''} 全指標・色・グラフの即時更新`,async()=>{
+    const d=[900,855,812.25][stage],full=stage!==2;
+    for(const [id,seconds]of [['full-time',d],['mobile-full-time',d],['completion',2*d],['mobile-completion',2*d],['exhaustion',d],['total-plot-time',5*d],['average-time',5*d/4]])assert.equal(await p.locator('#'+id).textContent(),formatDuration(seconds));
+    assert.equal(await p.locator('.seed-duration strong').textContent(),formatDuration(d));assert.equal(await p.locator('#reduction').textContent(),['0.00%','5.00%','9.75%'][stage]);
+    assert.equal(await p.locator('#target-active').textContent(),`${full?4:1} / 4 区画`);assert.equal(await p.locator('#margin').textContent(),`${full?'余裕':'不足'} ${formatDuration(Math.abs(d-840))}`);
+    assert.equal(await p.locator('#results').getAttribute('data-plan-state'),full?'achieved':'unmet');assert.equal(await p.locator('#target-verdict').getAttribute('data-status'),full?'full':'partial');
+    assert.equal(await p.locator('#chart svg path').count(),2);assert.ok(Math.abs(Number(await p.locator('#chart line[stroke-dasharray]').getAttribute('x1'))-(64+840/(2*d*1.08)*432))<1e-9);assert.ok((await p.locator('#chart svg desc').textContent()).includes(formatDuration(2*d)));assert.ok((await p.locator('#chart-description').textContent()).includes(`目標到達時 ${full?4:1} 区画`));
+    assert.equal(await p.locator('#knowledge-note').isVisible(),stage===2);if(stage===2)assert.match(await p.locator('#knowledge-note').textContent(),/未検証.*それぞれ乗算/);
+    assert.equal(await p.locator('#startup-active').textContent(),'4 / 4 区画');assert.equal(await p.locator('#startup-missing').textContent(),'0 個');
+   });
+   await check(`${layout}: 心得${stage} 保存・復元と注記`,async()=>{
+    const stored=await p.evaluate(()=>JSON.parse(localStorage.getItem('azupro-seed-planner:settings:v1')));assert.equal(stored.knowledgeStage,stage);assert.equal(stored.version,1);assert.equal('knowledgeCoefficient'in stored,false);
+    await p.reload();await p.waitForSelector('body[data-ready="true"]');assert.equal(await p.locator('#knowledge-stage').inputValue(),String(stage));assert.equal(await p.locator('#knowledge-note').isVisible(),stage===2);assert.equal(await p.locator('#full-time').textContent(),formatDuration([900,855,812.25][stage]));
+   });
+  }
+  await check(`${layout}: 研究理論値のUI短縮率とカード成熟時間`,async()=>{
+   await p.locator('#sowing').selectOption('III');await p.locator('#watering').selectOption('III');await p.locator('#growth').fill('10');await p.locator('#knowledge-stage').selectOption('1');assert.equal(await p.locator('#reduction').textContent(),'30.75%');assert.equal(await p.locator('.seed-duration strong').textContent(),formatDuration(623.295));
+   await p.locator('#growth').fill('12');await p.locator('#knowledge-stage').selectOption('2');assert.equal(await p.locator('#reduction').textContent(),'35.67%');assert.equal(await p.locator('.seed-duration strong').textContent(),formatDuration(578.9718));
+  });
+  await check(`${layout}: 心得Ⅱ注記表示時のPC・スマートフォン配置`,async()=>{
+   for(const width of layout==='desktop'?[1440,1280,1024,768]:[390,320]){await p.setViewportSize({width,height:viewport.height});assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);assert.equal(await p.locator('#knowledge-stage').isVisible(),true);assert.equal(await p.locator('#knowledge-note').isVisible(),true);}
+   await p.setViewportSize(viewport);await p.screenshot({path:join(output,`${browserName}-knowledge-${layout}.png`),fullPage:true});
+   if(layout==='desktop'){await p.evaluate(()=>scrollTo(0,0));for(const loc of [p.locator('#add-form'),p.locator('#full-time'),p.locator('#completion')]){const box=await loc.boundingBox();assert.ok(box.y>=0&&box.y+box.height<=viewport.height);}await p.screenshot({path:join(output,`${browserName}-knowledge-desktop-viewport.png`)});}
+  });
+  if(args['--import-fixture']){
+   await p.waitForFunction(()=>document.getElementById('image-import')?.dataset.ready==='true');await p.locator('#image-import').evaluate(el=>el.open=true);
+   const settingsKey='azupro-seed-planner:settings:v1';let prefs,warehouseBefore;
+   await check(`${layout}: 画像取り込みで心得Ⅱと全設定を保持`,async()=>{
+    prefs=await p.evaluate(k=>localStorage.getItem(k),settingsKey);warehouseBefore=await p.evaluate(()=>localStorage.getItem('azupro-seed-planner:v1'));
+    await p.locator('#import-file').setInputFiles(resolve(args['--import-fixture']));await p.waitForSelector('#import-review:not([hidden])',{timeout:90000});p.once('dialog',d=>d.accept());await p.locator('#import-apply').click();
+    assert.equal(await p.evaluate(k=>localStorage.getItem(k),settingsKey),prefs);assert.equal(await p.locator('#knowledge-stage').inputValue(),'2');assert.equal(await p.locator('#total-seeds').textContent(),'3,882 個');
+   });
+   await check(`${layout}: 画像取り込み後の心得変更とundoは現在の心得Ⅰを保持`,async()=>{
+    await p.locator('#knowledge-stage').selectOption('1');const current=await p.evaluate(k=>localStorage.getItem(k),settingsKey);p.once('dialog',d=>d.accept());await p.locator('#import-undo').click();
+    assert.equal(await p.evaluate(()=>localStorage.getItem('azupro-seed-planner:v1')),warehouseBefore);assert.equal(await p.evaluate(k=>localStorage.getItem(k),settingsKey),current);assert.equal(await p.locator('#knowledge-stage').inputValue(),'1');assert.equal(await p.locator('#knowledge-note').isHidden(),true);
+   });
+   await p.locator('#knowledge-stage').selectOption('2');
+  }
+  await check(`${layout}: 全削除で心得と既存農園設定を保持`,async()=>{const before=await p.evaluate(()=>localStorage.getItem('azupro-seed-planner:settings:v1'));p.once('dialog',d=>d.accept());await p.locator('#clear-warehouse').click();assert.equal(await p.evaluate(()=>localStorage.getItem('azupro-seed-planner:settings:v1')),before);assert.equal(await p.locator('#knowledge-stage').inputValue(),'2');assert.equal(await p.locator('#knowledge-note').isVisible(),true);assert.equal(await p.locator('#total-seeds').textContent(),'0 個');});
+  await check(`${layout}: 心得操作の外部通信・POST・JS例外なし`,async()=>{assert.deepEqual(errors,[]);assert.deepEqual(requests.filter(([method,url])=>method!=='GET'||(!url.startsWith(origin)&&!url.startsWith('blob:'+new URL(origin).origin+'/'))),[]);});
+  await c.close();
+ }
+ for(const legacy of ['v1.0.0','v1.1.0']){
+  const c=await browser.newContext();await c.addInitScript(version=>{
+   localStorage.setItem('azupro-seed-planner:v1',JSON.stringify({version:1,warehouse:{...(version==='v1.0.0'?{capacity:12}:{}),slots:[{id:'old',cropId:'gold-wheat',quality:'Q1',quantity:5,priority:3}]}}));
+   localStorage.setItem('azupro-seed-planner:farm:v1',JSON.stringify(version==='v1.0.0'?{version:1,plots:4}:{version:1,normalPlots:3,fertilePlots:1}));
+   localStorage.setItem('azupro-seed-planner:settings:v1',JSON.stringify({version:1,sowing:'III',watering:'II',growthPercent:8.25,hours:4,minutes:30,highQuality:true}));
+   window.beforeSettings=localStorage.getItem('azupro-seed-planner:settings:v1');
+  },legacy);const p=await c.newPage();await ready(p);
+  await check(`${legacy}: 旧保存の心得欠損は未取得・既存項目を復元し移行書込なし`,async()=>{assert.equal(await p.locator('#knowledge-stage').inputValue(),'0');assert.equal(await p.locator('#sowing').inputValue(),'III');assert.equal(await p.locator('#watering').inputValue(),'II');assert.equal(await p.locator('#growth').inputValue(),'8.25');assert.equal(await p.locator('#target-hours').inputValue(),'4');assert.equal(await p.locator('#target-minutes').inputValue(),'30');assert.equal(await p.locator('#high-quality').isChecked(),true);assert.equal(await p.locator('#total-seeds').textContent(),'5 個');assert.equal(await p.locator('#total-plots').textContent(),'4');assert.equal(await p.evaluate(()=>localStorage.getItem('azupro-seed-planner:settings:v1')===window.beforeSettings),true);});await c.close();
+ }
+ for(const bad of [null,'2',3]){
+  const c=await browser.newContext();await c.addInitScript(value=>{const raw=JSON.stringify({version:1,sowing:'III',watering:'III',growthPercent:10,hours:2,minutes:0,highQuality:true,knowledgeStage:value});localStorage.setItem('azupro-seed-planner:settings:v1',raw);window.badSettings=raw;},bad);const p=await c.newPage();await ready(p);
+  await check(`不正心得${JSON.stringify(bad)}: 保存原本保護と画面内再計算`,async()=>{await p.locator('#knowledge-stage').selectOption('2');await add(p,'gold-wheat','Q1',4);assert.equal(await p.evaluate(()=>localStorage.getItem('azupro-seed-planner:settings:v1')===window.badSettings),true);assert.match(await p.locator('#preferences-save-status').textContent(),/保護/);assert.equal(await p.locator('#full-time').textContent(),formatDuration(812.25));});await c.close();
+ }
  if(args['--compare-layout']==='true'){
   const baselineRoot=resolve('test-results/phase2-owner-review/before-source');
   const baselineContext=await browser.newContext({viewport:{width:1440,height:1080},locale:'ja-JP'});const baselinePage=await baselineContext.newPage();
