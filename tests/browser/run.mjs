@@ -18,6 +18,11 @@ const browserName=args['--name']??'chromium';
 const engine=args['--engine']??'chromium';
 const browser=await playwright[engine].launch({headless:true,...(args['--executable']?{executablePath:args['--executable']}:{})});
 const checks=[],start=performance.now();
+// Keep the established regression cases on the legacy-user cohort. Fresh users
+// exercise report3 below through the original, unseeded context factory.
+const freshContext=browser.newContext.bind(browser);
+browser.newContext=async options=>{const context=await freshContext(options);await context.addInitScript(()=>{try{if(localStorage.getItem('azupro-seed-planner:settings:v1')===null&&localStorage.getItem('azupro-seed-planner:settings:v2')===null)localStorage.setItem('azupro-seed-planner:settings:v1',JSON.stringify({version:1,sowing:'none',watering:'none',growthPercent:0,hours:2,minutes:0,highQuality:false,knowledgeStage:0}));}catch{}});return context;};
+
 async function check(name,fn){try{await fn();checks.push({name,pass:true});console.log('PASS',name);}catch(error){checks.push({name,pass:false,error:error.message});throw error;}}
 async function ready(page){await page.goto(origin);await page.waitForSelector('body[data-ready="true"]');}
 async function add(page,cropId,quality,quantity){await page.locator('#add-crop').selectOption(cropId);if(!(await page.locator('#add-quality').isDisabled()))await page.locator('#add-quality').selectOption(quality);await page.locator('#add-quantity').fill(String(quantity));await page.locator('#add-button').click();}
@@ -196,7 +201,7 @@ try{
     assert.equal(await p.locator('#startup-active').textContent(),'4 / 4 区画');assert.equal(await p.locator('#startup-missing').textContent(),'0 個');
    });
    await check(`${layout}: 心得${stage} 保存・復元と注記`,async()=>{
-    const stored=await p.evaluate(()=>JSON.parse(localStorage.getItem('azupro-seed-planner:settings:v1')));assert.equal(stored.knowledgeStage,stage);assert.equal(stored.version,1);assert.equal('knowledgeCoefficient'in stored,false);
+    const stored=await p.evaluate(()=>JSON.parse(localStorage.getItem('azupro-seed-planner:settings:v2')));assert.equal(stored.common.knowledgeStage,stage);assert.equal(stored.version,2);assert.equal(stored.calculationModel,'legacy-v1');assert.equal('knowledgeCoefficient'in stored.common,false);
     await p.reload();await p.waitForSelector('body[data-ready="true"]');assert.equal(await p.locator('#knowledge-stage').inputValue(),String(stage));assert.equal(await p.locator('#knowledge-note').isVisible(),stage===2);assert.equal(await p.locator('#full-time').textContent(),formatDuration([900,855,812.25][stage]));
    });
   }
@@ -211,7 +216,7 @@ try{
   });
   if(args['--import-fixture']){
    await p.waitForFunction(()=>document.getElementById('image-import')?.dataset.ready==='true');await p.locator('#image-import').evaluate(el=>el.open=true);
-   const settingsKey='azupro-seed-planner:settings:v1';let prefs,warehouseBefore;
+   const settingsKey='azupro-seed-planner:settings:v2';let prefs,warehouseBefore;
    await check(`${layout}: 画像取り込みで心得Ⅱと全設定を保持`,async()=>{
     prefs=await p.evaluate(k=>localStorage.getItem(k),settingsKey);warehouseBefore=await p.evaluate(()=>localStorage.getItem('azupro-seed-planner:v1'));
     await p.locator('#import-file').setInputFiles(resolve(args['--import-fixture']));await p.waitForSelector('#import-review:not([hidden])',{timeout:90000});p.once('dialog',d=>d.accept());await p.locator('#import-apply').click();
@@ -281,6 +286,16 @@ try{
  await check('保存例外時も入力・計算を維持',async()=>{assert.equal(await quotaPage.locator('.seed-card').count(),1);assert.match(await quotaPage.locator('#save-status').textContent(),/保存できません/);assert.equal(await quotaPage.locator('#total-seeds').textContent(),'3 個');});await quotaContext.close();
  const missingContext=await browser.newContext();const missingPage=await missingContext.newPage();await missingPage.route('**/data/icon-manifest.json',async route=>{const response=await route.fetch();const m=await response.json();const e=m.entries.find(e=>e.cropId==='gold-wheat'&&e.quality==='Q1'&&e.itemType==='seed');Object.assign(e,{status:'registered',dbId:'test-fixture',officialName:'テスト用',filename:'missing-test.png'});await route.fulfill({response,json:m});});await ready(missingPage);await add(missingPage,'gold-wheat','Q1',4);
  await check('登録済み画像の実ファイル欠落も名称へ代替',async()=>{await missingPage.waitForFunction(()=>document.querySelector('.seed-icon')?.textContent==='金');assert.equal(await missingPage.locator('#total-seeds').textContent(),'4 個');});await missingContext.close();
+
+ // New-user default and atomic setting updates are separate from legacy formula expectations.
+ for(const [layout,viewport]of [['desktop',{width:1440,height:1080}],['mobile',{width:390,height:844}]]){
+  const c=await freshContext({viewport}),p=await c.newPage();await ready(p);
+  await check(`${layout}: 新規は第三報・評価0で旧設定を作らない`,async()=>{assert.match(await p.locator('#calculation-model').textContent(),/第三報/);assert.equal(await p.locator('#watering-rating').inputValue(),'0');assert.equal(await p.evaluate(()=>localStorage.getItem('azupro-seed-planner:settings:v1')),null);assert.equal(JSON.parse(await p.evaluate(()=>localStorage.getItem('azupro-seed-planner:settings:v2'))).calculationModel,'maturity-report3-v1');});
+  await add(p,'gold-wheat','Q1',5);await p.locator('#sowing').selectOption('III');await p.locator('#watering').selectOption('III');await p.locator('#knowledge-stage').selectOption('1');await p.locator('#watering-rating').fill('63');
+  await check(`${layout}: 新式の共通成熟時間・内部速度・区画結果`,async()=>{assert.equal(await p.locator('#watering-speed').textContent(),'+10.90%');assert.equal(await p.locator('.seed-duration strong').textContent(),'0時間10分21秒');assert.equal(await p.locator('#full-time').textContent(),'0時間10分21秒');assert.equal(await p.locator('#completion').textContent(),'0時間20分42秒');});
+  await check(`${layout}: 新式不正入力と保存失敗で確定値を保持`,async()=>{const before=await p.evaluate(()=>localStorage.getItem('azupro-seed-planner:settings:v2'));await p.locator('#watering-rating').fill('63.5');assert.equal(await p.evaluate(()=>localStorage.getItem('azupro-seed-planner:settings:v2')),before);assert.equal(await p.locator('#full-time').textContent(),'0時間10分21秒');await p.locator('#watering-rating').fill('63');await p.evaluate(()=>{window.actualSet=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k==='azupro-seed-planner:settings:v2')throw Error('quota');return window.actualSet.call(this,k,v);};});await p.locator('#watering-rating').fill('64');assert.equal(await p.locator('#watering-rating').inputValue(),'63');assert.equal(await p.evaluate(()=>localStorage.getItem('azupro-seed-planner:settings:v2')),before);await p.evaluate(()=>Storage.prototype.setItem=window.actualSet);});
+  await p.reload();await p.waitForSelector('body[data-ready="true"]');await check(`${layout}: 新方式の復元・推定表示と横はみ出し防止`,async()=>{assert.equal(await p.locator('#watering-rating').inputValue(),'63');await p.locator('#knowledge-stage').selectOption('2');assert.match(await p.locator('#knowledge-note').textContent(),/未検証.*合計10%/);await p.locator('#watering-rating').fill('70');assert.match(await p.locator('#rating-evidence').textContent(),/未検証/);assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);});await c.close();
+ }
 }catch(error){if(checks.at(-1)?.pass!==false)checks.push({name:'操作フロー中の例外',pass:false,error:error.message});console.error(error);process.exitCode=1;}finally{
  const summary={browser:browserName,engine,target:args['--url']?'production':'local',basePath,version:browser.version(),checks:checks.length,passed:checks.filter(c=>c.pass).length,failed:checks.filter(c=>!c.pass).length,milliseconds:performance.now()-start,results:checks};
  await writeFile(join(output,`${browserName}-results.json`),JSON.stringify(summary,null,2));console.log(JSON.stringify({...summary,results:undefined}));await browser.close();await new Promise(resolve=>server.close(resolve));

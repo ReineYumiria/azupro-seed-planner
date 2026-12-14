@@ -1,6 +1,11 @@
 import { TALENTS, LIMITS, integer, growthBasisPoints, TIME_SCALE, KNOWLEDGE_STAGES, normalizeKnowledgeStage } from './limits.js';
+import {LEGACY_MODEL,REPORT3_MODEL,report3Ratio} from './maturity-model.js';
 export { TALENTS } from './limits.js';
-export function calculateMaturityRatio({ sowing = 0, watering = 0, growth = 0, knowledgeStage = 0 } = {}) {
+export function calculateMaturityRatio(modifiers = {}) {
+  const {calculationModel=LEGACY_MODEL}=modifiers;
+  if(calculationModel===REPORT3_MODEL)return report3Ratio(modifiers);
+  if(calculationModel!==LEGACY_MODEL||Object.hasOwn(modifiers,'wateringRating'))throw new RangeError('成熟時間の計算方式が不正です');
+  const {sowing=0,watering=0,growth=0,knowledgeStage=0}=modifiers;
   for (const rate of [sowing, watering]) if (!Object.values(TALENTS).includes(rate)) throw new RangeError('才能短縮率が不正です');
   const growthPoints = growthBasisPoints(growth);
   const knowledge=KNOWLEDGE_STAGES[normalizeKnowledgeStage(knowledgeStage)];
