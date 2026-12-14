@@ -26,3 +26,9 @@ Release: https://github.com/ReineYumiria/azupro-seed-planner/releases/tag/v1.0.0
 重大な問題があれば公開を停止する。本番の重大問題はタグ・Release作成前に停止し復旧方針を報告する。正式公開のオーナー承認は権利者の許諾や法的確定を意味しない。認識専用23枚と既存権利記録を維持する。Ⅱは未検証の暫定乗算モデル（実効9.75%短縮）であり、将来研究で変更され得る。画像認識精度の改善を今回の変更として記載しない。
 
 監査: `python tests/audit_candidate.py`、`python tests/audit_publication.py --history`。現行の公開対象はPUBLIC-CANDIDATES-v1.2.jsonを優先し、以前のマニフェストは各版の履歴記録として維持する。対象外のローカル到達不能Gitオブジェクトと、pushされる到達可能履歴を区別する。
+
+
+# v1.3.0 正式公開手順
+2026-12-15、Phase8.5の明示承認により実施。画像認識・第三報/保存互換・UUID・リリース整備を独立commitに分け、最終候補を回帰/資産監査する。PUBLIC-CANDIDATES-v1.3.jsonを現行許可リストとし旧manifestは履歴として保全。実commit後・push前にHEAD/予定タグの全到達可能履歴と旧27blobの到達不能を再監査する。承認されたmainと注釈付きv1.3.0タグのみ通常pushし、Release/Pages commit/配信bytes/本番回帰/公開履歴の一致を確認してから完了とする。force/all/mirror push・旧blob削除・履歴書換はしない。
+
+Android限定追加確認はオーナー操作チェックリストと自動QAを証拠とする条件付き完了。追加診断JSON照合は未実施。診断ヘルパーは非公開で正式配布へ含めず、製品の保存/復元とは分離する。最終証跡はローカルのリリース検証資料に保全。
