@@ -113,6 +113,7 @@
 /* Calculation model controls keep the existing settings grid and mobile flow. */
 #legacy-growth-field[hidden],#rating-field[hidden],#maturity-migration[hidden],#maturity-return[hidden]{display:none}
 .rating-field small{color:var(--muted);font-size:14px}.rating-field output{font-variant-numeric:tabular-nums;color:var(--mint);white-space:nowrap}.rating-field .field-help{margin-top:4px}
+.rating-field>label{margin-bottom:7px}
 .maturity-options{margin-top:12px;font-size:14px}.maturity-options summary{cursor:pointer;color:var(--mint)}.migration-controls{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin-top:10px}.migration-controls label{display:flex;flex-direction:column;gap:6px;max-width:180px}.migration-controls button{max-width:100%}
 @media(max-width:760px){.migration-controls{align-items:stretch}.migration-controls label{max-width:none;width:100%}.migration-controls button{width:100%}}
 

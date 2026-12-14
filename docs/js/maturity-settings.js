@@ -1,6 +1,6 @@
 import {DEFAULT_PREFERENCES,normalizePreferences,PREFERENCES_STORAGE_KEY} from './preferences.js';
 import {LIMITS} from './limits.js';
-import {LEGACY_MODEL,REPORT3_MODEL,wateringSpeedBasisPoints} from './maturity-model.js';
+import {LEGACY_MODEL,REPORT3_MODEL,wateringSpeedBasisPoints,readWateringRating} from './maturity-model.js';
 export const MATURITY_STORAGE_KEY='azupro-seed-planner:settings:v2';
 const commonKeys=['sowing','watering','knowledgeStage','hours','minutes','highQuality'];
 function checkSize(raw){if(typeof raw!=='string'||raw.length>LIMITS.storageCharacters)throw new RangeError('農園設定の保存データが大きすぎるか形式が不正です');}
@@ -28,6 +28,12 @@ export function normalizeMaturitySettings(value){
  return {version:2,calculationModel:value.calculationModel,common,legacy,wateringRating:value.wateringRating,migration};
 }
 function snapshot(storage){return {v2:storage.getItem(MATURITY_STORAGE_KEY),v1:storage.getItem(PREFERENCES_STORAGE_KEY)};}
+// The legacy model remains a readable persistence format until a real rating is supplied.
+export function prepareUnifiedSettings(value,common,rawRating){
+ const current=normalizeMaturitySettings(value);
+ if(rawRating===''&&current.calculationModel===LEGACY_MODEL)return normalizeMaturitySettings({...current,common});
+ return normalizeMaturitySettings({...current,common,calculationModel:REPORT3_MODEL,wateringRating:readWateringRating(rawRating)});
+}
 export function loadMaturitySettings(storage){
  const source=snapshot(storage);let value;
  if(source.v2!==null){checkSize(source.v2);value=normalizeMaturitySettings(JSON.parse(source.v2));}

@@ -6,7 +6,7 @@ import {WAREHOUSE_CAPACITY,LIMITS,TIME_SCALE,KNOWLEDGE_STAGES} from './limits.js
 import {addSeeds,removeSeeds,orderSlots,normalizeWarehouse} from './seed-warehouse.js';
 import {loadWarehouse,saveWarehouse} from './storage.js';
 import {validateCrops,validateIconManifest,qualitiesFor} from './master.js';
-import {readFarmSettings,readPlotInputs,cropsInBagOrder,parseGrowthPercent,stepGrowthPercent,startupSummary,editSlot,moveSlot} from './ui-model.js';
+import {readFarmSettings,readPlotInputs,cropsInBagOrder,startupSummary,editSlot,moveSlot} from './ui-model.js';
 const $=id=>document.getElementById(id);
 const numberFormat=new Intl.NumberFormat('ja-JP');
 const qualityNames={Q0:'品質なし',Q1:'☆1 普通',Q2:'☆2 上質',Q3:'☆3 極上',Q4:'☆4 逸品',Q5:'☆5 至高'};
@@ -31,10 +31,8 @@ function fillQuality(select,cropId,current){
 function cropOptions(select,current){select.replaceChildren(...displayCrops.map(c=>option(c.id,c.name)));select.value=current??displayCrops[0].id;}
 function markValidity(input){input.setAttribute('aria-invalid',String(!input.validity.valid));}
 function getSettings(){
- const growth=$('growth');growth.setCustomValidity('');if(maturityUI.calculationModel==='legacy-v1')try{parseGrowthPercent(growth.value);}catch(error){growth.setCustomValidity(error.message);}
- updateGrowthButtons();
  const inputs=[...$('farm-settings').querySelectorAll('input,select')];inputs.forEach(markValidity);
- return readFarmSettings({calculationModel:maturityUI.calculationModel,wateringRating:$('watering-rating').value,normalPlots:$('normal-plots').value,fertilePlots:$('fertile-plots').value,sowing:$('sowing').value,watering:$('watering').value,knowledgeStage:$('knowledge-stage').value,growthPercent:$('growth').value,hours:$('target-hours').value,minutes:$('target-minutes').value});
+ return readFarmSettings({calculationModel:maturityUI.calculationModel,wateringRating:$('watering-rating').value,normalPlots:$('normal-plots').value,fertilePlots:$('fertile-plots').value,sowing:$('sowing').value,watering:$('watering').value,knowledgeStage:$('knowledge-stage').value,hours:$('target-hours').value,minutes:$('target-minutes').value});
 }
 function persist(){
  if(saveBlocked)return;
@@ -59,7 +57,7 @@ function farmInputChanged(event){
 }
 function durationText(seconds){return formatDuration(seconds);}
 function recalculate(){
- updatePlotSummary();maturityUI.notes();
+ updatePlotSummary();maturityUI.notes();$('total-seeds').textContent=`${numberFormat.format(warehouse.slots.reduce((sum,slot)=>sum+slot.quantity,0))} 個`;
  const stage=KNOWLEDGE_STAGES.find((_,i)=>String(i)===$('knowledge-stage').value);
  $('knowledge-note').hidden=!stage?.provisional;
  try{
@@ -86,7 +84,7 @@ function recalculate(){
    const slot=warehouse.slots.find(s=>s.id===card.dataset.slotId);card.querySelector('.seed-duration strong').textContent=durationText(result.durations[slot.cropId]);
   }
   renderChart(result,settings.plots);
- }catch(error){message(`${error.message} 入力済みの正常な種データは保持しています。${lastResult?'修正するまで前回の正常な計算結果を表示します。':'入力を修正すると計算結果を表示します。'}`);document.querySelector('.live-badge').textContent='入力を確認';document.querySelector('.results-column').classList.add('result-stale');$('results').classList.add('result-stale');$('results').setAttribute('aria-busy','false');}
+ }catch(error){if(!lastResult){for(const id of ['full-time','mobile-full-time','completion','mobile-completion','exhaustion','total-plot-time','average-time','reduction','target-active','margin','startup-active','startup-rate','startup-empty','startup-missing'])$(id).textContent='—';$('chart').textContent='農園設定を入力すると推移を表示します。';$('chart-description').textContent='';}message(`${error.message} 入力済みの正常な種データは保持しています。${lastResult?'修正するまで前回の正常な計算結果を表示します。':'入力を修正すると計算結果を表示します。'}`);document.querySelector('.live-badge').textContent='入力を確認';document.querySelector('.results-column').classList.add('result-stale');$('results').classList.add('result-stale');$('results').setAttribute('aria-busy','false');}
 }
 function svgElement(tag,attrs={},text){const node=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [key,value]of Object.entries(attrs))node.setAttribute(key,String(value));if(text!==undefined)node.textContent=text;return node;}
 function axisTime(seconds){if(seconds===0)return '0';if(seconds<3600)return `${Math.round(seconds/60)}分`;const h=seconds/3600;return `${h>=100?Math.round(h):Number(h.toFixed(1))}h`;}
@@ -142,16 +140,9 @@ function renderWarehouse(focusId,focusAction){
 }
 function updateAddState(){const pair=warehouse.slots.some(s=>s.cropId===$('add-crop').value&&s.quality===$('add-quality').value);const full=warehouse.slots.length>=WAREHOUSE_CAPACITY;const b=$('add-button');b.disabled=full&&!pair;b.textContent=pair?'＋ 既存枠に合流':'＋ 種を追加';$('add-help').textContent=full&&!pair?'12枠使用中です。既存と同じ作物・品質を選ぶか、枠を削除してください。':'同じ作物・品質は自動で合流します。';}
 function commit(next,focusId,focusAction){warehouse=next;renderWarehouse(focusId,focusAction);persist();recalculate();}
-function updateGrowthButtons(){
- if(maturityUI?.calculationModel==='maturity-report3-v1'){$('growth-up').disabled=true;$('growth-down').disabled=true;return;}
- try{const rate=parseGrowthPercent($('growth').value);$('growth-up').disabled=rate>=LIMITS.growthBasisPoints/10_000;$('growth-down').disabled=rate<=0;}
- catch{$('growth-up').disabled=true;$('growth-down').disabled=true;}
-}
-function stepGrowth(direction){try{$('growth').value=stepGrowthPercent($('growth').value,direction);$('growth').dispatchEvent(new Event('input',{bubbles:true}));}catch(error){message(error.message);}}
 function bind(){
  $('clear-warehouse').addEventListener('click',()=>{if(!warehouse.slots.length)return;const count=warehouse.slots.reduce((sum,slot)=>sum+slot.quantity,0);if(window.confirm(`種倉庫の全${warehouse.slots.length}枠・${numberFormat.format(count)}個の種を削除しますか？\n農園設定・目標時間・高品質優先は変更しません。`))commit({slots:[]});});
- $('growth-up').addEventListener('click',()=>stepGrowth(1));$('growth-down').addEventListener('click',()=>stepGrowth(-1));
- $('growth').addEventListener('keydown',event=>{if(['ArrowUp','ArrowDown'].includes(event.key)){event.preventDefault();stepGrowth(event.key==='ArrowUp'?1:-1);}});
+
  $('farm-settings').addEventListener('submit',event=>event.preventDefault());$('farm-settings').addEventListener('input',farmInputChanged);$('farm-settings').addEventListener('change',farmInputChanged);
  $('high-quality').addEventListener('change',()=>{persistPreferences();renderWarehouse();recalculate();});
  $('add-crop').addEventListener('change',()=>{fillQuality($('add-quality'),$('add-crop').value,$('add-quality').value);updateAddState();});$('add-quality').addEventListener('change',updateAddState);
@@ -186,8 +177,8 @@ async function start(){
   try{const counts=loadPlotCounts(window.localStorage);$('normal-plots').value=String(counts.normalPlots);$('fertile-plots').value=String(counts.fertilePlots);}
   catch{plotSaveBlocked=true;$('farm-save-status').textContent='区画の保存データを読み込めませんでした。以前の保存値を保護し、区画設定はこの画面内だけで変更します。';$('farm-save-status').classList.add('error');}
   $('knowledge-stage').replaceChildren(...KNOWLEDGE_STAGES.map((entry,i)=>option(String(i),entry.label)));
-  maturityUI=initMaturitySettings({onApplied:()=>{renderWarehouse();recalculate();}});
-  $('normal-plots').max=String(LIMITS.plots);$('fertile-plots').max=String(LIMITS.plots);$('growth').max=String(LIMITS.growthBasisPoints/100);$('target-hours').max=String(Math.floor(LIMITS.targetSeconds/3600));$('add-quantity').max=String(LIMITS.quantity);
+  maturityUI=initMaturitySettings();
+  $('normal-plots').max=String(LIMITS.plots);$('fertile-plots').max=String(LIMITS.plots);$('target-hours').max=String(Math.floor(LIMITS.targetSeconds/3600));$('add-quantity').max=String(LIMITS.quantity);
   cropOptions($('add-crop'));fillQuality($('add-quality'),$('add-crop').value);bind();renderWarehouse();recalculate();document.body.dataset.ready='true';
   import('./image-import.js').then(({initImageImport})=>initImageImport({root:$('image-import'),crops:displayCrops,getWarehouse:()=>warehouse,applyWarehouse:replaceImported,undoImport:undoImported,hasUndo:()=>importUndo!==null})).catch(()=>{$('import-status').textContent='画像取り込みを準備できませんでした。手動入力を利用できます。';});
  }catch(error){message(`起動できませんでした。${error.message} ローカルではHTTPサーバー経由で開いてください。`);$('results').setAttribute('aria-busy','false');}

@@ -27,16 +27,15 @@
 </div><p class="plot-summary">合計 <output id="total-plots" aria-live="polite">4</output> 区画 <span>成熟時間は共通</span></p><p id="plot-help" class="field-help">合計1区画以上で計算できます。</p></fieldset>
 <label>畑仕事パイオニア<select id="sowing"><option value="none">なし</option><option value="I">I · 3%</option><option value="II">II · 5%</option><option value="III">III · 10%</option></select></label>
 <label>水やりパイオニア<select id="watering"><option value="none">なし</option><option value="I">I · 3%</option><option value="II">II · 5%</option><option value="III">III · 10%</option></select></label>
-<div class="growth-field" id="legacy-growth-field"><label for="growth">水やり職種補正率</label><div class="percent-control"><div class="input-unit"><input id="growth" type="number" min="0" max="99" step="any" value="0" required aria-describedby="growth-help"><span>%</span></div><div class="percent-buttons"><button id="growth-up" type="button" aria-label="職種補正率を1ポイント上げる" title="1パーセントポイント増やす">▲</button><button id="growth-down" type="button" aria-label="職種補正率を1ポイント下げる" title="1パーセントポイント減らす">▼</button></div></div></div>
-<div class="growth-field rating-field" id="rating-field" hidden><label for="watering-rating">水やり職種評価</label><input id="watering-rating" type="text" inputmode="numeric" pattern="0|[1-9][0-9]?|100" value="0" aria-describedby="rating-evidence" required><small>推定内部成長速度 <output id="watering-speed">+0.00%</output></small><p id="rating-evidence" class="field-help" aria-live="polite"></p></div>
+<div class="growth-field rating-field" id="rating-field"><label for="watering-rating">水やり職種評価</label><input id="watering-rating" type="text" inputmode="numeric" pattern="0|[1-9][0-9]?|100" value="0" aria-describedby="rating-evidence rating-entry-help" required><small>推定内部成長速度 <output id="watering-speed">+0.00%</output></small><p id="rating-evidence" class="field-help" aria-live="polite"></p></div>
 <label class="knowledge-field" for="knowledge-stage">心得<select id="knowledge-stage" aria-describedby="knowledge-note" required></select></label>
 <div class="reduction-field"><span class="field-label">成熟時間短縮率</span><output id="reduction">0.00<span>%</span></output><small>補正から自動計算</small></div>
 </div>
-<div class="settings-lower-row"><fieldset class="target-field"><legend>目標放置時間</legend><div class="time-inputs"><label><input id="target-hours" aria-label="目標放置時間（時間）" type="number" min="0" step="1" value="2" required><span>時間</span></label><label><input id="target-minutes" aria-label="目標放置時間（分）" type="number" min="0" max="59" step="1" value="0" required><span>分</span></label></div></fieldset><p id="knowledge-note" class="field-help" aria-live="polite" hidden>農具の改良Ⅱは未検証です。Ⅰ・Ⅱの効果がそれぞれ乗算されると仮定して計算しています。</p><details id="maturity-migration" class="maturity-options"><summary>職種評価を入力して第三報式へ切り替える</summary><p class="field-help">適用するまでは旧設定と旧計算結果を保持します。実際の水やり職種評価を確認してください。</p><div class="migration-controls"><label for="migration-rating">水やり職種評価<input id="migration-rating" type="text" inputmode="numeric" pattern="0|[1-9][0-9]?|100" autocomplete="off"></label><button id="maturity-apply" type="button">第三報式で適用</button></div><p id="migration-preview" class="field-help" aria-live="polite"></p></details>
-<button id="maturity-return" type="button" class="maturity-options" aria-describedby="legacy-return-preview" hidden>旧方式へ戻す</button><span id="legacy-return-preview" class="field-help" hidden></span></div>
+<div class="settings-lower-row"><fieldset class="target-field"><legend>目標放置時間</legend><div class="time-inputs"><label><input id="target-hours" aria-label="目標放置時間（時間）" type="number" min="0" step="1" value="2" required><span>時間</span></label><label><input id="target-minutes" aria-label="目標放置時間（分）" type="number" min="0" max="59" step="1" value="0" required><span>分</span></label></div></fieldset><p id="knowledge-note" class="field-help" aria-live="polite" hidden>重複効果は未検証。農具の改良Ⅰ・Ⅱを合計10%として推定計算します。</p></div>
+<p id="rating-entry-help" class="field-help" hidden>保存済みの水やり職種評価がありません。旧補正率からは逆算せず、職種評価を再入力してください。種倉庫や他の農園設定は保持しています。</p>
 <p id="farm-save-status" class="save-status" role="status">農園設定と高品質優先設定をこのブラウザーに自動保存します。</p>
 <p id="preferences-save-status" class="save-status" role="status" hidden></p>
-<p class="field-help" id="growth-help">8%は「8」、8.25%は「8.25」と入力。▲▼と矢印キーは1ポイントずつ変更します。</p>
+
 
 </form>
 </section>
@@ -78,7 +77,7 @@
 <div><dt>総区画稼働時間</dt><dd id="total-plot-time">—</dd><span>すべての区画の稼働時間の合計</span></div><div><dt>理論平均稼働時間</dt><dd id="average-time">—</dd><span>総区画稼働時間 ÷ 区画数</span></div>
 </dl></section>
 <section class="panel chart-panel" aria-labelledby="chart-heading"><div class="section-heading"><h2 id="chart-heading">稼働区画の推移</h2><span class="chart-key">━ 稼働中 <i>┊ 目標</i></span></div><div id="chart"></div><p id="chart-description" class="field-help">経過時間に沿って、稼働中の区画数を表示します。</p></section>
-<p class="estimate-note" id="maturity-formula"></p><p class="estimate-note">実測に基づく近似です。種まき・水やり・収穫の作業時間は含みません。水不足や確率効果などは計算対象外です。<a href="guide.html#assumptions">計算の前提を見る</a></p>
+<p class="estimate-note" id="maturity-formula">第三報式：基本時間 ×（1−種まき才能−心得）×（1−水やり才能）÷（1＋推定内部成長速度）。非公式の推奨近似式です。</p><p class="estimate-note">実測に基づく近似です。種まき・水やり・収穫の作業時間は含みません。水不足や確率効果などは計算対象外です。<a href="guide.html#assumptions">計算の前提を見る</a></p>
 </aside>
 </div>
 </main>
