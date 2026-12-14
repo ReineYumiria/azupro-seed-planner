@@ -32,3 +32,7 @@ Release: https://github.com/ReineYumiria/azupro-seed-planner/releases/tag/v1.0.0
 2026-12-15、Phase8.5の明示承認により実施。画像認識・第三報/保存互換・UUID・リリース整備を独立commitに分け、最終候補を回帰/資産監査する。PUBLIC-CANDIDATES-v1.3.jsonを現行許可リストとし旧manifestは履歴として保全。実commit後・push前にHEAD/予定タグの全到達可能履歴と旧27blobの到達不能を再監査する。承認されたmainと注釈付きv1.3.0タグのみ通常pushし、Release/Pages commit/配信bytes/本番回帰/公開履歴の一致を確認してから完了とする。force/all/mirror push・旧blob削除・履歴書換はしない。
 
 Android限定追加確認はオーナー操作チェックリストと自動QAを証拠とする条件付き完了。追加診断JSON照合は未実施。診断ヘルパーは非公開で正式配布へ含めず、製品の保存/復元とは分離する。最終証跡はローカルのリリース検証資料に保全。
+
+
+# v1.3.1 正式公開手順
+2026-12-15、Phase9.0のGOとPhase9.1公開を明示承認。実装と正式版整備を独立commitに分け、PUBLIC-CANDIDATES-v1.3.1.jsonと版表記、Node347、Phase9.0の588ブラウザチェック基準と保全hashを確認する。実commit後・push前にHEADと実注釈tagの公開履歴/資産を監査し、mainとv1.3.1だけを通常pushする。Pages/HEAD/tag/配信57ファイル一致、PCの移行・保存復元・画像/undoと公開clone全object監査を確認してから完了とする。画像研究・全数理独立再検証・モバイル実機は繰り返さない。旧ローカルobjectは保全し履歴書換/削除は行わない。
