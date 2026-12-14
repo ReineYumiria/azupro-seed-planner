@@ -1,5 +1,6 @@
 import { LIMITS, WAREHOUSE_CAPACITY, integer } from './limits.js';
 import { validateCrops, qualitiesFor } from './master.js';
+import { createUUID } from './uuid.js';
 export { LIMITS, WAREHOUSE_CAPACITY, integer } from './limits.js';
 export function normalizeWarehouse(warehouse, crops) {
   validateCrops(crops);
@@ -26,7 +27,7 @@ export function validateWarehouse(warehouse, crops) {
   normalizeWarehouse(warehouse, crops);
   return { overCapacity: false, excessSlots: 0 };
 }
-export function addSeeds(warehouse, input, crops, makeId = () => globalThis.crypto.randomUUID()) {
+export function addSeeds(warehouse, input, crops, makeId = createUUID) {
   const next = normalizeWarehouse(warehouse, crops);
   if (!input) throw new TypeError('追加する種が不正です');
   integer(input.quantity, 1, LIMITS.quantity, '数量');

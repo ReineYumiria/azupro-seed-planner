@@ -1,6 +1,7 @@
 import {normalizeWarehouse,addSeeds} from './seed-warehouse.js';
 import {qualitiesFor} from './master.js';
 import {WAREHOUSE_CAPACITY,LIMITS} from './limits.js';
+import {createUUID} from './uuid.js';
 
 // Recognition metadata never becomes part of the saved warehouse model.
 export function draftFromRecognition(result){
@@ -29,7 +30,7 @@ export function inspectImportRows(rows,crops,makeId=i=>`import-preview-${i}`){
  });
  return {warehouse:errors.length?null:normalizeWarehouse(warehouse,crops),used,totalSeeds:total,partial:errors.length>0,errors,duplicates};
 }
-export function validatedImport(rows,crops,{ackDuplicates=false,makeId=()=>crypto.randomUUID()}={}){
+export function validatedImport(rows,crops,{ackDuplicates=false,makeId=()=>createUUID()}={}){
  const result=inspectImportRows(rows,crops,makeId);
  if(result.errors.length)throw new RangeError(result.errors.join('。'));
  if(result.duplicates.length&&!ackDuplicates)throw new RangeError('重複した種の合流を確認してください');

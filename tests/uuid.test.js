@@ -1,0 +1,16 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {createUUID} from '../docs/js/uuid.js';
+import {addSeeds,normalizeWarehouse} from '../docs/js/seed-warehouse.js';
+import {validatedImport} from '../docs/js/import-model.js';
+const format=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+const crops=JSON.parse(fs.readFileSync(new URL('../docs/data/crops.json',import.meta.url)));
+test('UUID uses native API with its receiver and propagates failure',()=>{const source={randomUUID(){assert.equal(this,source);return 'native-result';},getRandomValues(){assert.fail('fallback should not run');}};assert.equal(createUUID(source),'native-result');assert.throws(()=>createUUID({randomUUID(){throw Error('native failure');}}),/native failure/);});
+test('UUID fallback sets version and variant on zero random bytes',()=>{const source={getRandomValues(bytes){assert.equal(this,source);assert.equal(bytes.length,16);bytes.fill(0);return bytes;}};assert.equal(createUUID(source),'00000000-0000-4000-8000-000000000000');});
+test('UUID fallback masks high bits and keeps 122 random bits',()=>{assert.equal(createUUID({getRandomValues(b){b.fill(255);return b;}}),'ffffffff-ffff-4fff-bfff-ffffffffffff');});
+test('UUID native and cryptographic fallback sample have valid v4 form and no duplicate',()=>{assert.match(createUUID(),format);const source={getRandomValues:b=>crypto.getRandomValues(b)},ids=Array.from({length:10000},()=>createUUID(source));assert.ok(ids.every(id=>format.test(id)));assert.equal(new Set(ids).size,ids.length);});
+test('UUID unavailable or failed entropy aborts without weak randomness',()=>{for(const source of [null,{}, {getRandomValues(){throw Error('entropy failure');}}])assert.throws(()=>createUUID(source));});
+test('merge and normalization preserve existing IDs without generating new IDs',()=>{const old={slots:[{id:'legacy-id-kept',cropId:'gold-wheat',quality:'Q1',quantity:5,priority:0}]};const next=addSeeds(old,{cropId:'gold-wheat',quality:'Q1',quantity:2},crops,()=>assert.fail('merge must not generate ID'));assert.equal(next.slots[0].id,'legacy-id-kept');assert.equal(next.slots[0].quantity,7);assert.equal(normalizeWarehouse(next,crops).slots[0].id,'legacy-id-kept');assert.equal(old.slots[0].quantity,5);});
+test('manual ID failure leaves input warehouse untouched',()=>{const old={slots:[]};assert.throws(()=>addSeeds(old,{cropId:'gold-wheat',quality:'Q1',quantity:1},crops,()=>{throw Error('entropy failure');}),/entropy failure/);assert.deepEqual(old,{slots:[]});});
+test('all-row import ID failure returns no partial warehouse and leaves rows intact',()=>{const rows=Array.from({length:12},(_,i)=>({slot:i+1,used:i===0,cropId:'gold-wheat',quality:'Q1',quantity:'5'}));const before=structuredClone(rows);assert.throws(()=>validatedImport(rows,crops,{makeId:()=>{throw Error('entropy failure');}}),/entropy failure/);assert.deepEqual(rows,before);});
